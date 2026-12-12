@@ -148,11 +148,10 @@
           });
         }
 
-
         // 2. Mobile accordion drawer (bound to native header hamburger button).
         const mobileDrawer = root.querySelector('[data-cmm-mobile]');
         const mobileCloseBtn = root.querySelector('[data-cmm-mobile-close]');
-        const themeHamburger = document.querySelector('.navbar--hamburger, [data-drupal-selector="mobile-menu-toggle"]');
+        const themeHamburger = document.querySelector('.navbar--hamburger, [data-drupal-selector="mobile-menu-toggle"], header button[aria-controls*="nav"], header button[aria-controls*="menu"], .mobile-nav-toggle, .menu-toggle');
 
         if (mobileDrawer) {
           let lastTrigger = themeHamburger;

@@ -1,9 +1,9 @@
 .cmm-wrapper {
   position: relative;
   z-index: 40;
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  background-color: var(--background, #ffffff);
+  color: var(--foreground, #0f172a);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
 }
 
 .cmm-wrapper:has(.cmm-mobile:not([hidden])) {
@@ -16,6 +16,28 @@
 
 .cmm-wrapper--border-bottom {
   border-bottom: 1px solid var(--border);
+}
+
+/* Universal fallbacks for themes without Drupal CMS 2.0 variables */
+:root {
+  --cmm-bg-fallback: #ffffff;
+  --cmm-fg-fallback: #0f172a;
+  --cmm-border-fallback: #e2e8f0;
+  --cmm-muted-fallback: #f1f5f9;
+  --cmm-card-fallback: #ffffff;
+  --cmm-primary-fallback: #2563eb;
+  --cmm-primary-fg-fallback: #ffffff;
+  --cmm-radius-fallback: 0.5rem;
+  --cmm-shadow-fallback: 0 10px 25px -5px rgb(0 0 0 / 0.1);
+}
+
+/* Independent container for use with themes that don't include Tailwind
+   Fallback container for themes without Tailwind (does not override .container in Mercury/Byte)
+   Grid container for Drupal CMS 2.0 (94rem by default; can be overridden via --container-max-width) */
+:where(.cmm-trail__inner, .cmm-drawer__inner) {
+  width: 100%;
+  max-width: var(--container-max-width, 94rem);
+  margin-inline: auto;
 }
 
 /* Color tokens (Drupal CMS 2.0 theme variables + semantic palette) */
@@ -109,9 +131,9 @@
   right: 0;
   top: 100%;
   z-index: 50;
-  background-color: var(--background);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
+  background-color: var(--background, #ffffff);
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  box-shadow: var(--shadow-lg, 0 10px 25px -5px rgb(0 0 0 / 0.1));
 }
 
 .cmm-drawer[hidden],
@@ -471,13 +493,6 @@
   height: 2rem;
 }
 
-
-
-
-
-
-
-
 /* Chevron / Arrow design style with crisp border */
 .cmm-trail--chevron .cmm-trail__inner {
   gap: 0.25rem;
@@ -645,8 +660,8 @@
   z-index: 1200;
   display: flex;
   flex-direction: column;
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--background, #ffffff);
+  color: var(--foreground, #0f172a);
 }
 
 .cmm-mobile[hidden] {
