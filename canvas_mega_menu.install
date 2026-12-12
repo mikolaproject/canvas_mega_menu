@@ -1,0 +1,59 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Canvas Mega Menu module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function canvas_mega_menu_install(): void {
+  $config = \Drupal::configFactory()->getEditable('menu_link_attributes.config');
+  $attributes = $config->get('attributes') ?? [];
+
+  $attributes['icon'] = [
+    'label' => 'Phosphor Icon',
+    'description' => 'Enter the Phosphor icon name (e.g., house, folder-open, rocket-launch).',
+  ];
+
+  $attributes['color'] = [
+    'label' => 'Accent Color',
+    'description' => 'Select the visual color token for this navigation item.',
+    'options' => [
+      'primary' => 'Primary (Theme)',
+      'secondary' => 'Secondary (Theme)',
+      'accent' => 'Accent (Theme)',
+      'blue' => 'Blue',
+      'emerald' => 'Emerald',
+      'amber' => 'Amber',
+      'purple' => 'Purple',
+      'rose' => 'Rose',
+      'slate' => 'Slate',
+    ],
+  ];
+
+  $config->set('attributes', $attributes)->save();
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function canvas_mega_menu_uninstall(): void {
+  $config = \Drupal::configFactory()->getEditable('menu_link_attributes.config');
+  $attributes = $config->get('attributes') ?? [];
+
+  $attributes['target'] = [
+    'label' => 'Target',
+    'description' => 'Select where the link should open.',
+    'options' => [
+      '_self' => 'Same window (_self)',
+      '_blank' => 'New window (_blank)',
+    ],
+    'default_value' => '_self',
+  ];
+
+  $config->set('attributes', $attributes)->save();
+}

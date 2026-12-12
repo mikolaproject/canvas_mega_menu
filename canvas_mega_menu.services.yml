@@ -1,0 +1,11 @@
+services:
+  canvas_mega_menu.tree_builder:
+    class: Drupal\canvas_mega_menu\MenuTreeBuilder
+    arguments:
+      - '@menu.link_tree'
+      - '@menu.active_trail'
+
+  canvas_mega_menu.twig_extension:
+    class: Drupal\canvas_mega_menu\Twig\CanvasMegaMenuTwigExtension
+    tags:
+      - { name: twig.extension }

@@ -1,0 +1,58 @@
+block.settings.canvas_mega_menu_block:
+  type: block_settings
+  label: 'Canvas Mega Menu & Contextual Navigation block settings'
+  constraints:
+    FullyValidatable: ~
+  mapping:
+    menu_name:
+      type: string
+      label: 'Menu name'
+      constraints:
+        NotBlank: []
+    enable_mega_menu:
+      type: boolean
+      label: 'Enable mega-menu drawer'
+    mega_menu_style:
+      type: string
+      label: 'Desktop menu design style'
+      constraints:
+        Choice:
+          choices:
+            - mega
+            - dropdown
+    enable_breadcrumbs:
+      type: boolean
+      label: 'Enable contextual breadcrumbs bar'
+    vertical_spacing:
+      type: boolean
+      label: 'Add vertical spacing'
+    show_trail_children:
+      type: boolean
+      label: 'Show child items in breadcrumbs bar'
+    show_home:
+      type: boolean
+      label: 'Show Home link'
+    show_trail_icons:
+      type: boolean
+      label: 'Show icons in breadcrumbs bar'
+    breadcrumbs_style:
+      type: string
+      label: 'Breadcrumbs design style'
+      constraints:
+        Choice:
+          choices:
+            - default
+            - chevron
+            - segmented
+    show_top_border:
+      type: boolean
+      label: 'Show top border'
+    show_bottom_border:
+      type: boolean
+      label: 'Show bottom border'
+    enable_mobile_menu:
+      type: boolean
+      label: 'Enable mobile accordion menu'
+    hide_theme_mobile_nav:
+      type: boolean
+      label: 'Hide default theme mobile menu button'

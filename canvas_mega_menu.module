@@ -1,0 +1,33 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Canvas Mega Menu module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\menu_link_content\Form\MenuLinkContentForm;
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for menu_link_content_form.
+ */
+function canvas_mega_menu_form_menu_link_content_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  $form_object = $form_state->getFormObject();
+  if (!$form_object instanceof MenuLinkContentForm) {
+    return;
+  }
+
+  /** @var \Drupal\menu_link_content\Entity\MenuLinkContent $entity */
+  $entity = $form_object->getEntity();
+
+  // Require icon and color attributes only for the main navigation menu.
+  if ($entity->getMenuName() !== 'main') {
+    return;
+  }
+
+  if (isset($form['options']['attributes']['target']) && empty($form['options']['attributes']['target']['#default_value'])) {
+    $form['options']['attributes']['target']['#default_value'] = '_self';
+  }
+}

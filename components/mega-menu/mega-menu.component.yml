@@ -1,0 +1,60 @@
+$schema: https://drupalcode.org
+name: Canvas Mega Menu
+status: experimental
+description: 'Internal SDC component rendered by the Canvas Mega Menu block.'
+props:
+  type: object
+  properties:
+    menu_tree:
+      type: string
+      title: 'Full Menu Tree (JSON)'
+    trail_chain:
+      type: string
+      title: 'Active Trail Chain (JSON)'
+    show_home:
+      type: boolean
+      title: 'Show Home link'
+    enable_mega_menu:
+      type: boolean
+      title: 'Enable Mega-Menu'
+    mega_menu_style:
+      type: string
+      title: 'Desktop Menu Style'
+      enum:
+        - mega
+        - dropdown
+    enable_breadcrumbs:
+      type: boolean
+      title: 'Enable Breadcrumbs'
+    vertical_spacing:
+      type: boolean
+      title: 'Add Vertical Spacing'
+    show_trail_icons:
+      type: boolean
+      title: 'Show Trail Icons'
+    breadcrumbs_style:
+      type: string
+      title: 'Breadcrumbs Style'
+      enum:
+        - default
+        - chevron
+        - segmented
+    show_top_border:
+      type: boolean
+      title: 'Show Top Border'
+    show_bottom_border:
+      type: boolean
+      title: 'Show Bottom Border'
+    enable_mobile_menu:
+      type: boolean
+      title: 'Enable Mobile Menu'
+    hide_theme_mobile_nav:
+      type: boolean
+      title: 'Hide Theme Mobile Nav'
+libraryOverrides:
+  js:
+    mega-menu.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once

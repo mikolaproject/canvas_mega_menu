@@ -1,0 +1,22 @@
+name: 'Mercury Contextual Mega Navigation'
+description: 'Installs Mercury Mega Navigation, configures Phosphor icon and color attributes, and places the block in the Mercury breadcrumb region.'
+type: 'Navigation'
+install:
+  - menu_link_attributes
+  - canvas_mega_menu
+config:
+  actions:
+    block.block.mercury_breadcrumbs:
+      disable: []
+    block.block.canvas_mega_menu:
+      ensure_exists:
+        plugin: canvas_mega_menu_block
+        theme: mercury
+        region: breadcrumb
+        weight: 0
+        settings:
+          id: canvas_mega_menu_block
+          label: 'Mercury Contextual Mega Navigation'
+          label_display: '0'
+          provider: canvas_mega_menu
+          menu_name: main

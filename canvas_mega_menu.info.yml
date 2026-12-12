@@ -1,0 +1,10 @@
+name: 'Canvas Mega Menu'
+type: module
+description: 'Contextual mega-menu, breadcrumbs replacement, and mobile accordion navigation for Drupal Canvas.'
+package: Navigation
+core_version_requirement: ^11
+dependencies:
+  - canvas:canvas
+  - drupal:block
+  - drupal:menu_link_content
+  - menu_link_attributes:menu_link_attributes
