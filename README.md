@@ -1,4 +1,4 @@
-# Canvas Mega Menu
+# Drupal Canvas Mega Menu & Contextual Navigation
 
 Provides a contextual mega-menu drawer, customizable breadcrumbs bar, and a
 3-level mobile accordion navigation component for Drupal Canvas and Drupal CMS
