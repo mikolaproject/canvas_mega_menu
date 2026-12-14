@@ -546,9 +546,9 @@
 /* 2-Level Compact Links Grid (when no child descriptions exist) */
 .cmm-simple-links {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));  
   margin: 0;
   padding: 0;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   list-style: none;
   gap: 0.35rem 1.5rem;
 }
