@@ -167,20 +167,24 @@
   // 2. Mobile 3-level accordion toggles inside the native menu.
   Drupal.behaviors.canvasMegaMenuAccordion = {
     attach(context) {
-      once('cmm-acc-toggle', '[data-cmm-acc-toggle]', context).forEach((toggle) => {
-        toggle.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const item = toggle.closest('.cmm-nav-item');
-          const subList = item ? item.querySelector(':scope > .cmm-nav-list') : null;
-          if (!subList) {
-            return;
-          }
-          const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
-          toggle.setAttribute('aria-expanded', String(!isExpanded));
-          subList.hidden = isExpanded;
-        });
-      });
+      once('cmm-acc-toggle', '[data-cmm-acc-toggle]', context).forEach(
+        (toggle) => {
+          toggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const item = toggle.closest('.cmm-nav-item');
+            const subList = item
+              ? item.querySelector(':scope > .cmm-nav-list')
+              : null;
+            if (!subList) {
+              return;
+            }
+            const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!isExpanded));
+            subList.hidden = isExpanded;
+          });
+        },
+      );
 
       once('cmm-acc-row', '.cmm-nav-row', context).forEach((row) => {
         const toggle = row.querySelector('[data-cmm-acc-toggle]');
@@ -188,7 +192,10 @@
           return;
         }
         row.addEventListener('click', (e) => {
-          if (e.target.closest('a') || e.target.closest('[data-cmm-acc-toggle]')) {
+          if (
+            e.target.closest('a') ||
+            e.target.closest('[data-cmm-acc-toggle]')
+          ) {
             return;
           }
           toggle.click();

@@ -109,9 +109,16 @@ function _canvas_mega_menu_enrich_menu_items(array &$items): void {
  * Registers a menu machine name as having mobile replacement enabled.
  */
 function canvas_mega_menu_register_mobile_menu(string $menu_name): void {
-  $registered = &drupal_static('canvas_mega_menu_registered_menus', []);
-  if ($menu_name !== '' && !in_array($menu_name, $registered, TRUE)) {
+  if ($menu_name === '') {
+    return;
+  }
+  $cache = \Drupal::cache('memory');
+  $cid = 'canvas_mega_menu_registered_menus';
+  $cached = $cache->get($cid);
+  $registered = $cached ? $cached->data : [];
+  if (!in_array($menu_name, $registered, TRUE)) {
     $registered[] = $menu_name;
+    $cache->set($cid, $registered);
   }
 }
 
@@ -122,8 +129,8 @@ function canvas_mega_menu_register_mobile_menu(string $menu_name): void {
  *   List of menu machine names.
  */
 function _canvas_mega_menu_get_mobile_enabled_menus(): array {
-  $registered = &drupal_static('canvas_mega_menu_registered_menus', []);
-  $menus = $registered;
+  $cached = \Drupal::cache('memory')->get('canvas_mega_menu_registered_menus');
+  $menus = $cached ? $cached->data : [];
 
   try {
     $etm = \Drupal::entityTypeManager();
