@@ -548,8 +548,8 @@
   display: grid;
   margin: 0;
   padding: 0;
-  list-style: none;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  list-style: none;
   gap: 0.35rem 1.5rem;
 }
 
