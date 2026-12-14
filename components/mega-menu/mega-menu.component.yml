@@ -48,9 +48,6 @@ props:
     enable_mobile_menu:
       type: boolean
       title: 'Enable Mobile Menu'
-    hide_theme_mobile_nav:
-      type: boolean
-      title: 'Hide Theme Mobile Nav'
 libraryOverrides:
   js:
     mega-menu.js: {}

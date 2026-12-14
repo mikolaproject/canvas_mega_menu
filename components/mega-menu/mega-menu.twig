@@ -2,7 +2,7 @@
 {% set trail_chain = trail_chain is iterable ? trail_chain : trail_chain|cmm_json_decode %}
 {% set front_url = path('<front>') %}
 
-<div class="cmm-wrapper{{ (show_top_border ?? false) ? ' cmm-wrapper--border-top' : '' }}{{ (show_bottom_border ?? true) ? ' cmm-wrapper--border-bottom' : '' }}{{ (hide_theme_mobile_nav ?? true) ? ' cmm-wrapper--hide-theme-mobile' : '' }}" data-cmm-root>
+<div class="cmm-wrapper{{ (show_top_border ?? false) ? ' cmm-wrapper--border-top' : '' }}{{ (show_bottom_border ?? true) ? ' cmm-wrapper--border-bottom' : '' }}" data-cmm-root>
 
   {# 1. Contextual navigation bar (replaces standard breadcrumbs). #}
   {% if enable_breadcrumbs and trail_chain is not empty %}
@@ -224,92 +224,4 @@
     </div>
   {% endif %}
 
-  {# 3. Mobile Accordion Menu (< 768px) #}
-  {% if (enable_mobile_menu ?? true) and menu_tree is not empty %}
-    <div id="cmm-mobile-drawer" class="cmm-mobile" data-cmm-mobile aria-hidden="true" hidden>
-      <div class="cmm-mobile__header">
-        <span class="cmm-mobile__heading">{{ 'Menu'|t }}</span>
-        <button type="button" class="cmm-close" data-cmm-mobile-close aria-label="{{ 'Close menu'|t }}">✕</button>
-      </div>
-
-      <div class="cmm-mobile__body">
-        <ul class="cmm-acc cmm-acc--l1">
-          {% for root_item in menu_tree %}
-            <li class="cmm-acc__item">
-              <div class="cmm-acc__row cmm-color--{{ root_item.color }}">
-                <a href="{{ root_item.url }}" class="cmm-acc__link">
-                  {% if root_item.icon %}
-                    <span class="cmm-icon-box cmm-icon-box--sm">
-                      {{ icon('phosphor', root_item.icon, { size: 18 }) }}
-                    </span>
-                  {% endif %}
-                  <span>{{ root_item.title }}</span>
-                </a>
-                {% if root_item.children is not empty %}
-                  <button
-                    type="button"
-                    class="cmm-acc__toggle"
-                    data-cmm-acc-toggle
-                    aria-expanded="false"
-                    aria-label="{{ 'Toggle @title submenu'|t({'@title': root_item.title}) }}"
-                  >
-                    <span class="cmm-acc__caret" aria-hidden="true">▾</span>
-                  </button>
-                {% endif %}
-              </div>
-
-              {% if root_item.children is not empty %}
-                <ul class="cmm-acc cmm-acc--l2" hidden>
-                  {% for col in root_item.children %}
-                    <li class="cmm-acc__item">
-                      <div class="cmm-acc__row cmm-color--{{ col.color }}">
-                        <a href="{{ col.url }}" class="cmm-acc__link">
-                          {% if col.icon %}
-                            <span class="cmm-acc__icon">
-                              {{ icon('phosphor', col.icon, { size: 16 }) }}
-                            </span>
-                          {% endif %}
-                          <span>{{ col.title }}</span>
-                        </a>
-                        {% if col.children is not empty %}
-                          <button
-                            type="button"
-                            class="cmm-acc__toggle"
-                            data-cmm-acc-toggle
-                            aria-expanded="false"
-                            aria-label="{{ 'Toggle @title submenu'|t({'@title': col.title}) }}"
-                          >
-                            <span class="cmm-acc__caret" aria-hidden="true">▾</span>
-                          </button>
-                        {% endif %}
-                      </div>
-
-                      {% if col.children is not empty %}
-                        <ul class="cmm-acc cmm-acc--l3" hidden>
-                          {% for sub in col.children %}
-                            <li class="cmm-acc__item">
-                              <div class="cmm-acc__row cmm-color--{{ sub.color }}">
-                                <a href="{{ sub.url }}" class="cmm-acc__link">
-                                  {% if sub.icon %}
-                                    <span class="cmm-acc__icon">
-                                      {{ icon('phosphor', sub.icon, { size: 15 }) }}
-                                    </span>
-                                  {% endif %}
-                                  <span>{{ sub.title }}</span>
-                                </a>
-                              </div>
-                            </li>
-                          {% endfor %}
-                        </ul>
-                      {% endif %}
-                    </li>
-                  {% endfor %}
-                </ul>
-              {% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-  {% endif %}
 </div>

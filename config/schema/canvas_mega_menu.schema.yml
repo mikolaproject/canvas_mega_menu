@@ -53,6 +53,3 @@ block.settings.canvas_mega_menu_block:
     enable_mobile_menu:
       type: boolean
       label: 'Enable mobile accordion menu'
-    hide_theme_mobile_nav:
-      type: boolean
-      label: 'Hide default theme mobile menu button'

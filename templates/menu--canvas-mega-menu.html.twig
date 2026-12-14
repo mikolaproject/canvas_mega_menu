@@ -1,0 +1,72 @@
+{#
+/**
+ * @file
+ * Theme implementation to display a 3-level desktop/mobile menu.
+ *
+ * Available variables:
+ * - menu_name: The machine name of the menu.
+ * - items: A nested list of menu items.
+ */
+#}
+{% import _self as menus %}
+
+{{ menus.menu_links(items, 1) }}
+
+{% macro menu_links(items, menu_level) %}
+  {% import _self as menus %}
+  {% if items %}
+    <ul
+      class="cmm-nav-list cmm-nav-list--l{{ menu_level }}"
+      data-level="{{ menu_level }}"
+      {% if menu_level > 1 %}hidden{% endif %}
+    >
+      {% for item in items %}
+        {% set url %}
+          {{- item.url -}}
+        {% endset %}
+        {% set icon_name = item.cmm_icon|default('') %}
+        {% set color_name = item.cmm_color|default('primary') %}
+        {% set has_children = item.below is not empty and menu_level < 3 %}
+
+        <li
+          class="cmm-nav-item cmm-nav-item--l{{ menu_level }} cmm-color--{{ color_name }}{{ item.in_active_trail ? ' is-active-trail' : '' }}"
+          data-level="{{ menu_level }}"
+        >
+          <div class="cmm-nav-row">
+            {% if url is not empty %}
+              <a
+                href="{{ url }}"
+                class="cmm-nav-link"
+                data-level="{{ menu_level }}"
+                {% if item.in_active_trail %}aria-current="page"{% endif %}
+              >
+                {% if icon_name %}
+                  <span class="cmm-nav-icon">
+                    {{ icon('phosphor', icon_name, { size: menu_level == 1 ? 18 : 16 }) }}
+                  </span>
+                {% endif %}
+                <span>{{ item.title }}</span>
+              </a>
+            {% endif %}
+
+            {% if has_children %}
+              <button
+                type="button"
+                class="cmm-acc__toggle"
+                data-cmm-acc-toggle
+                aria-expanded="false"
+                aria-label="{{ 'Toggle @title submenu'|t({'@title': item.title}) }}"
+              >
+                <span class="cmm-acc__caret" aria-hidden="true">▾</span>
+              </button>
+            {% endif %}
+          </div>
+
+          {% if has_children %}
+            {{ menus.menu_links(item.below, menu_level + 1) }}
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endmacro %}

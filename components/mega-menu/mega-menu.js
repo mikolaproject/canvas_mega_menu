@@ -160,89 +160,39 @@
             }
           });
         }
+      });
+    },
+  };
 
-        // 2. Mobile accordion drawer (bound to native header hamburger button).
-        const mobileDrawer = root.querySelector('[data-cmm-mobile]');
-        const mobileCloseBtn = root.querySelector('[data-cmm-mobile-close]');
-        const themeHamburger = document.querySelector(
-          '.navbar--hamburger, [data-drupal-selector="mobile-menu-toggle"], header button[aria-controls*="nav"], header button[aria-controls*="menu"], .mobile-nav-toggle, .menu-toggle',
-        );
-
-        if (mobileDrawer) {
-          let lastTrigger = themeHamburger;
-
-          const openMobile = (trigger) => {
-            if (trigger) {
-              lastTrigger = trigger;
-              trigger.setAttribute('aria-expanded', 'true');
-            }
-            document.documentElement.style.setProperty(
-              '--navbar-scroll-top',
-              `${window.scrollY}px`,
-            );
-            mobileDrawer.hidden = false;
-            mobileDrawer.setAttribute('aria-hidden', 'false');
-            document.documentElement.classList.add('navbar-modal-open');
-          };
-
-          const closeMobile = () => {
-            mobileDrawer.hidden = true;
-            mobileDrawer.setAttribute('aria-hidden', 'true');
-            document.documentElement.classList.remove('navbar-modal-open');
-            if (lastTrigger) {
-              lastTrigger.setAttribute('aria-expanded', 'false');
-              lastTrigger.focus();
-            }
-          };
-
-          if (themeHamburger) {
-            themeHamburger.addEventListener(
-              'click',
-              (e) => {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                if (mobileDrawer.hidden) {
-                  openMobile(themeHamburger);
-                } else {
-                  closeMobile();
-                }
-              },
-              true,
-            );
+  // 2. Mobile 3-level accordion toggles inside the native menu.
+  Drupal.behaviors.canvasMegaMenuAccordion = {
+    attach(context) {
+      once('cmm-acc-toggle', '[data-cmm-acc-toggle]', context).forEach((toggle) => {
+        toggle.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const item = toggle.closest('.cmm-nav-item');
+          const subList = item ? item.querySelector(':scope > .cmm-nav-list') : null;
+          if (!subList) {
+            return;
           }
+          const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!isExpanded));
+          subList.hidden = isExpanded;
+        });
+      });
 
-          if (mobileCloseBtn) {
-            mobileCloseBtn.addEventListener('click', closeMobile);
-          }
-
-          mobileDrawer.querySelectorAll('.cmm-acc__row').forEach((row) => {
-            const toggle = row.querySelector('[data-cmm-acc-toggle]');
-            if (!toggle) {
-              return;
-            }
-
-            row.addEventListener('click', (e) => {
-              // If user tapped directly on the text link, allow normal navigation.
-              if (e.target.closest('a')) {
-                return;
-              }
-
-              const expanded = toggle.getAttribute('aria-expanded') === 'true';
-              const submenu = row.nextElementSibling;
-
-              toggle.setAttribute('aria-expanded', String(!expanded));
-              if (submenu) {
-                submenu.hidden = expanded;
-              }
-            });
-          });
-
-          document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !mobileDrawer.hidden) {
-              closeMobile();
-            }
-          });
+      once('cmm-acc-row', '.cmm-nav-row', context).forEach((row) => {
+        const toggle = row.querySelector('[data-cmm-acc-toggle]');
+        if (!toggle) {
+          return;
         }
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('a') || e.target.closest('[data-cmm-acc-toggle]')) {
+            return;
+          }
+          toggle.click();
+        });
       });
     },
   };

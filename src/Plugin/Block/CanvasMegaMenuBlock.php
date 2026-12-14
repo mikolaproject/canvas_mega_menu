@@ -81,7 +81,6 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
       'show_top_border' => FALSE,
       'show_bottom_border' => TRUE,
       'enable_mobile_menu' => TRUE,
-      'hide_theme_mobile_nav' => TRUE,
     ] + parent::defaultConfiguration();
   }
 
@@ -181,15 +180,9 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
 
     $form['enable_mobile_menu'] = [
       '#type' => 'checkbox',
-      '#title' => $this->t('Enable mobile accordion menu (< 768px)'),
-      '#default_value' => $this->configuration['enable_mobile_menu'] ?? TRUE,
-    ];
-
-    $form['hide_theme_mobile_nav'] = [
-      '#type' => 'checkbox',
-      '#title' => $this->t('Hide default theme mobile menu toggle'),
-      '#description' => $this->t('Prevents duplicate hamburger buttons on mobile viewports.'),
-      '#default_value' => $this->configuration['hide_theme_mobile_nav'] ?? TRUE,
+      '#title' => $this->t('Replace default mobile menu'),
+      '#description' => $this->t('Replaces the default theme menu on mobile viewports (< 768px) with a 3-level expandable accordion while keeping language switchers, theme toggles, and header buttons intact.'),
+      '#default_value' => $this->configuration['enable_mobile_menu'],
     ];
 
     return $form;
@@ -211,7 +204,6 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
     $this->configuration['show_top_border'] = (bool) $form_state->getValue('show_top_border');
     $this->configuration['show_bottom_border'] = (bool) $form_state->getValue('show_bottom_border');
     $this->configuration['enable_mobile_menu'] = (bool) $form_state->getValue('enable_mobile_menu');
-    $this->configuration['hide_theme_mobile_nav'] = (bool) $form_state->getValue('hide_theme_mobile_nav');
   }
 
   /**
@@ -226,7 +218,10 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
     $is_front = $this->pathMatcher->isFrontPage();
 
     $enable_mobile_menu = (bool) ($this->configuration['enable_mobile_menu'] ?? TRUE);
-    $hide_theme_mobile_nav = (bool) ($this->configuration['hide_theme_mobile_nav'] ?? TRUE);
+
+    if ($enable_mobile_menu && $menu_name !== '') {
+      canvas_mega_menu_register_mobile_menu($menu_name);
+    }
 
     if (!$enable_mega_menu && !$enable_mobile_menu && (!$enable_breadcrumbs || $is_front)) {
       return [];
@@ -261,7 +256,6 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
         'mega_menu_style' => $this->configuration['mega_menu_style'] ?? 'mega',
         'enable_breadcrumbs' => $enable_breadcrumbs && (!$is_front || $is_canvas_preview),
         'enable_mobile_menu' => $enable_mobile_menu,
-        'hide_theme_mobile_nav' => $hide_theme_mobile_nav,
         'vertical_spacing' => $vertical_spacing,
         'show_trail_icons' => (bool) ($this->configuration['show_trail_icons'] ?? TRUE),
         'breadcrumbs_style' => $this->configuration['breadcrumbs_style'] ?? 'default',

@@ -7,8 +7,179 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Menu\MenuTreeParameters;
 use Drupal\menu_link_content\Form\MenuLinkContentForm;
+
+/**
+ * Implements hook_theme().
+ */
+function canvas_mega_menu_theme(array $existing, string $type, string $theme, string $path): array {
+  return [
+    'menu__canvas_mega_menu' => [
+      'base hook' => 'menu',
+      'template' => 'menu--canvas-mega-menu',
+      'path' => $path . '/templates',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme_suggestions_menu_alter().
+ */
+function canvas_mega_menu_theme_suggestions_menu_alter(array &$suggestions, array $variables): void {
+  $menu_name = $variables['menu_name'] ?? '';
+  if ($menu_name === '') {
+    return;
+  }
+
+  $target_menus = _canvas_mega_menu_get_mobile_enabled_menus();
+  if (in_array($menu_name, $target_menus, TRUE)) {
+    $suggestions[] = 'menu__canvas_mega_menu';
+  }
+}
+
+/**
+ * Implements hook_preprocess_menu().
+ */
+function canvas_mega_menu_preprocess_menu(array &$variables): void {
+  $menu_name = $variables['menu_name'] ?? '';
+  $target_menus = _canvas_mega_menu_get_mobile_enabled_menus();
+  if (!in_array($menu_name, $target_menus, TRUE)) {
+    return;
+  }
+
+  // Attach the SDC component library.
+  $variables['#attached']['library'][] = 'canvas_mega_menu/canvas_mega_menu--mega-menu';
+
+  // Ensure up to 3 levels are loaded even if the header menu block has depth=1.
+  $menu_tree = \Drupal::menuTree();
+  $parameters = new MenuTreeParameters();
+  $parameters->setMaxDepth(3);
+  $parameters->onlyEnabledLinks();
+  $tree = $menu_tree->load($menu_name, $parameters);
+  $manipulators = [
+    ['callable' => 'menu.default_tree_manipulators:checkAccess'],
+    ['callable' => 'menu.default_tree_manipulators:generateIndexAndSort'],
+  ];
+  $tree = $menu_tree->transform($tree, $manipulators);
+  $built = $menu_tree->build($tree);
+  if (!empty($built['#items'])) {
+    $variables['items'] = $built['#items'];
+  }
+
+  _canvas_mega_menu_enrich_menu_items($variables['items']);
+}
+
+/**
+ * Recursively enriches menu items with icon and color attributes.
+ */
+function _canvas_mega_menu_enrich_menu_items(array &$items): void {
+  $allowed_colors = [
+    'primary',
+    'secondary',
+    'accent',
+    'blue',
+    'emerald',
+    'amber',
+    'purple',
+    'rose',
+    'slate',
+  ];
+
+  foreach ($items as &$item) {
+    $options = $item['url']->getOptions();
+    $attrs = $options['attributes'] ?? [];
+
+    $icon = is_string($attrs['icon'] ?? NULL) ? trim($attrs['icon']) : '';
+    $color = is_string($attrs['color'] ?? NULL) ? trim($attrs['color']) : 'primary';
+
+    $item['cmm_icon'] = $icon;
+    $item['cmm_color'] = in_array($color, $allowed_colors, TRUE) ? $color : 'primary';
+
+    if (!empty($item['below'])) {
+      _canvas_mega_menu_enrich_menu_items($item['below']);
+    }
+  }
+}
+
+/**
+ * Registers a menu machine name as having mobile replacement enabled.
+ */
+function canvas_mega_menu_register_mobile_menu(string $menu_name): void {
+  $registered = &drupal_static('canvas_mega_menu_registered_menus', []);
+  if ($menu_name !== '' && !in_array($menu_name, $registered, TRUE)) {
+    $registered[] = $menu_name;
+  }
+}
+
+/**
+ * Returns machine names of menus with mobile replacement enabled in Canvas.
+ *
+ * @return string[]
+ *   List of menu machine names.
+ */
+function _canvas_mega_menu_get_mobile_enabled_menus(): array {
+  $registered = &drupal_static('canvas_mega_menu_registered_menus', []);
+  $menus = $registered;
+
+  try {
+    $etm = \Drupal::entityTypeManager();
+    if ($etm->hasDefinition('page_region')) {
+      foreach ($etm->getStorage('page_region')->loadMultiple() as $region) {
+        if (!$region->status()) {
+          continue;
+        }
+        $tree = $region->get('component_tree') ?? [];
+        foreach ($tree as $item) {
+          if (($item['component_id'] ?? '') === 'block.canvas_mega_menu_block') {
+            $inputs = is_string($item['inputs'] ?? NULL) ? json_decode($item['inputs'], TRUE) : ($item['inputs'] ?? []);
+            $enabled = $inputs['enable_mobile_menu'] ?? TRUE;
+            if ($enabled && !empty($inputs['menu_name'])) {
+              $menus[] = (string) $inputs['menu_name'];
+            }
+          }
+        }
+      }
+    }
+
+    $route_match = \Drupal::routeMatch();
+    foreach (['canvas_page', 'entity'] as $param_name) {
+      $canvas_page = $route_match->getParameter($param_name);
+      if ($canvas_page && is_object($canvas_page) && method_exists($canvas_page, 'hasField')) {
+        foreach (['components', 'component_tree'] as $field_name) {
+          if ($canvas_page->hasField($field_name)) {
+            foreach ($canvas_page->get($field_name)->getValue() as $item) {
+              if (($item['component_id'] ?? '') === 'block.canvas_mega_menu_block') {
+                $inputs = is_string($item['inputs'] ?? NULL) ? json_decode($item['inputs'], TRUE) : ($item['inputs'] ?? []);
+                $enabled = $inputs['enable_mobile_menu'] ?? TRUE;
+                if ($enabled && !empty($inputs['menu_name'])) {
+                  $menus[] = (string) $inputs['menu_name'];
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  catch (\Throwable) {
+    // Ignore storage lookup errors if Canvas entities are not available.
+  }
+
+  return array_values(array_unique($menus));
+}
+
+/**
+ * Implements hook_entity_presave().
+ */
+function canvas_mega_menu_entity_presave(EntityInterface $entity): void {
+  if (in_array($entity->getEntityTypeId(), ['page_region', 'canvas_page'], TRUE)) {
+    Cache::invalidateTags(['config:system.menu.main']);
+  }
+}
 
 /**
  * Implements hook_form_BASE_FORM_ID_alter() for menu_link_content_form.
@@ -30,7 +201,7 @@ function canvas_mega_menu_form_menu_link_content_form_alter(array &$form, FormSt
 }
 
 /**
- * After-build callback to append Phosphor Icons link under attributes[icon].
+ * After-build callback to add the Phosphor Icons link under icon field.
  */
 function canvas_mega_menu_menu_link_form_after_build(array $form, FormStateInterface $form_state): array {
   $description = t('Select an icon name from the <a href=":url" target="_blank" rel="noopener noreferrer">Phosphor Icons</a> library (for example: <code>folder</code>, <code>house</code>, <code>circles-three-plus</code>).', [
