@@ -116,7 +116,9 @@
                           </span>
                         {% endif %}
                         <span class="cmm-panel__title">{{ root_item.title }}</span>
-                        <span class="cmm-arrow" aria-hidden="true">→</span>
+                        <span class="cmm-arrow" aria-hidden="true">
+                          {{ icon('phosphor', 'arrow-right', { size: 18 }) }}
+                        </span>
                       </span>
                       {% if root_item.description %}
                         <span class="cmm-panel__lead-desc">{{ root_item.description }}</span>
@@ -126,7 +128,7 @@
 
                   <div class="cmm-panel__main">
                     <button type="button" class="cmm-close" data-cmm-close aria-label="{{ 'Close menu'|t }}">✕</button>
-
+                    
                     {% if root_item.has_grandchildren %}
                       <div class="cmm-columns">
                         {% for col in root_item.children %}
@@ -170,24 +172,47 @@
                         {% endfor %}
                       </div>
                     {% else %}
+                      {% set has_child_descriptions = false %}
+                      {% for card in root_item.children %}
+                        {% if card.description %}
+                          {% set has_child_descriptions = true %}
+                        {% endif %}
+                      {% endfor %}
 
-                       <div class="cmm-cards">
-                        {% for card in root_item.children %}
-                          <a href="{{ card.url }}" class="cmm-card cmm-color--{{ card.color }}">
-                            {% if card.icon %}
-                              <span class="cmm-icon-box cmm-icon-box--sm">
-                                {{ icon('phosphor', card.icon, { size: 20 }) }}
-                              </span>
-                            {% endif %}
-                            <span class="cmm-card__body">
-                              <strong class="cmm-card__title">{{ card.title }}</strong>
-                              {% if card.description %}
-                                <span class="cmm-card__desc">{{ card.description }}</span>
+                      {% if has_child_descriptions %}
+                        <div class="cmm-cards">
+                          {% for card in root_item.children %}
+                            <a href="{{ card.url }}" class="cmm-card cmm-color--{{ card.color }}">
+                              {% if card.icon %}
+                                <span class="cmm-icon-box cmm-icon-box--sm">
+                                  {{ icon('phosphor', card.icon, { size: 20 }) }}
+                                </span>
                               {% endif %}
-                            </span>
-                          </a>
-                        {% endfor %}
-                      </div>
+                              <span class="cmm-card__body">
+                                <strong class="cmm-card__title">{{ card.title }}</strong>
+                                {% if card.description %}
+                                  <span class="cmm-card__desc">{{ card.description }}</span>
+                                {% endif %}
+                              </span>
+                            </a>
+                          {% endfor %}
+                        </div>
+                      {% else %}
+                        <ul class="cmm-simple-links">
+                          {% for item in root_item.children %}
+                            <li>
+                              <a href="{{ item.url }}" class="cmm-simple-link cmm-color--{{ item.color }}">
+                                {% if item.icon %}
+                                  <span class="cmm-simple-link__icon">
+                                    {{ icon('phosphor', item.icon, { size: 18 }) }}
+                                  </span>
+                                {% endif %}
+                                <span>{{ item.title }}</span>
+                              </a>
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% endif %}
                     {% endif %}
                   </div>
                 </div>

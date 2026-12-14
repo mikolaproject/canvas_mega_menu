@@ -276,6 +276,15 @@
   box-shadow: var(--shadow-lg);
 }
 
+.cmm-dd-sublist::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -0.6rem;
+  width: 0.6rem;
+  content: "";
+}
+
 .cmm-dd-item--has-sub:hover > .cmm-dd-sublist,
 .cmm-dd-item--has-sub:focus-within > .cmm-dd-sublist {
   display: flex;
@@ -350,6 +359,11 @@
   margin: 0;
   opacity: 0.75;
   color: var(--foreground);
+}
+
+.cmm-arrow {
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Right Main Area */
@@ -527,6 +541,44 @@
 
 .cmm-card__desc {
   opacity: 0.72;
+}
+
+/* 2-Level Compact Links Grid (when no child descriptions exist) */
+.cmm-simple-links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.35rem 1.5rem;
+}
+
+.cmm-simple-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.5rem;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+  text-decoration: none;
+  color: var(--foreground);
+  border-radius: var(--radius);
+  font-size: var(--text-base, 1rem);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.4;
+  margin-inline: -0.5rem;
+  gap: 0.55rem;
+}
+
+.cmm-simple-link:hover {
+  color: var(--cmm-accent, var(--primary));
+  background-color: var(--muted);
+}
+
+.cmm-simple-link__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--cmm-accent, var(--primary));
 }
 
 .cmm-icon-box {
