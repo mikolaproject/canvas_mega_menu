@@ -1,9 +1,9 @@
 .cmm-wrapper {
   position: relative;
   z-index: 40;
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  color: var(--foreground, #0f172a);
+  background-color: var(--background, #fff);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
 }
 
 .cmm-wrapper:has(.cmm-mobile:not([hidden])) {
@@ -18,16 +18,82 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Universal fallbacks for themes without Drupal CMS 2.0 variables */
+:root {
+  --cmm-bg-fallback: #fff;
+  --cmm-fg-fallback: #0f172a;
+  --cmm-border-fallback: #e2e8f0;
+  --cmm-muted-fallback: #f1f5f9;
+  --cmm-card-fallback: #fff;
+  --cmm-primary-fallback: #2563eb;
+  --cmm-primary-fg-fallback: #fff;
+  --cmm-radius-fallback: 0.5rem;
+  --cmm-shadow-fallback: 0 10px 25px -5px rgb(0, 0, 0, 0.1);
+}
+
+/* Independent container for use with themes that don't include Tailwind
+   Fallback container for themes without Tailwind (does not override .container in Mercury/Byte)
+   Grid container for Drupal CMS 2.0 (94rem by default; can be overridden via --container-max-width) */
+:where(.cmm-trail__inner, .cmm-drawer__inner) {
+  width: 100%;
+  max-width: var(--container-max-width, 94rem);
+  margin-inline: auto;
+}
+
 /* Color tokens (Drupal CMS 2.0 theme variables + semantic palette) */
-.cmm-color--primary   { --cmm-accent: var(--primary); --cmm-accent-fg: var(--primary-foreground); --cmm-bg: color-mix(in oklab, var(--primary) 15%, transparent); }
-.cmm-color--secondary { --cmm-accent: var(--secondary); --cmm-accent-fg: var(--secondary-foreground); --cmm-bg: color-mix(in oklab, var(--secondary) 25%, transparent); }
-.cmm-color--accent    { --cmm-accent: var(--accent); --cmm-accent-fg: var(--accent-foreground); --cmm-bg: color-mix(in oklab, var(--accent) 25%, transparent); }
-.cmm-color--blue      { --cmm-accent: #3b82f6; --cmm-accent-fg: #ffffff; --cmm-bg: color-mix(in oklab, #3b82f6 15%, transparent); }
-.cmm-color--emerald   { --cmm-accent: #10b981; --cmm-accent-fg: #ffffff; --cmm-bg: color-mix(in oklab, #10b981 15%, transparent); }
-.cmm-color--amber     { --cmm-accent: #f59e0b; --cmm-accent-fg: #ffffff; --cmm-bg: color-mix(in oklab, #f59e0b 15%, transparent); }
-.cmm-color--purple    { --cmm-accent: #8b5cf6; --cmm-accent-fg: #ffffff; --cmm-bg: color-mix(in oklab, #8b5cf6 15%, transparent); }
-.cmm-color--rose      { --cmm-accent: #f43f5e; --cmm-accent-fg: #ffffff; --cmm-bg: color-mix(in oklab, #f43f5e 15%, transparent); }
-.cmm-color--slate     { --cmm-accent: #64748b; --cmm-accent-fg: #ffffff; --cmm-bg: color-mix(in oklab, #64748b 15%, transparent); }
+.cmm-color--primary {
+  --cmm-accent: var(--primary);
+  --cmm-accent-fg: var(--primary-foreground);
+  --cmm-bg: color-mix(in oklab, var(--primary) 15%, transparent);
+}
+
+.cmm-color--secondary {
+  --cmm-accent: var(--secondary);
+  --cmm-accent-fg: var(--secondary-foreground);
+  --cmm-bg: color-mix(in oklab, var(--secondary) 25%, transparent);
+}
+
+.cmm-color--accent {
+  --cmm-accent: var(--accent);
+  --cmm-accent-fg: var(--accent-foreground);
+  --cmm-bg: color-mix(in oklab, var(--accent) 25%, transparent);
+}
+
+.cmm-color--blue {
+  --cmm-accent: #3b82f6;
+  --cmm-accent-fg: #fff;
+  --cmm-bg: color-mix(in oklab, #3b82f6 15%, transparent);
+}
+
+.cmm-color--emerald {
+  --cmm-accent: #10b981;
+  --cmm-accent-fg: #fff;
+  --cmm-bg: color-mix(in oklab, #10b981 15%, transparent);
+}
+
+.cmm-color--amber {
+  --cmm-accent: #f59e0b;
+  --cmm-accent-fg: #fff;
+  --cmm-bg: color-mix(in oklab, #f59e0b 15%, transparent);
+}
+
+.cmm-color--purple {
+  --cmm-accent: #8b5cf6;
+  --cmm-accent-fg: #fff;
+  --cmm-bg: color-mix(in oklab, #8b5cf6 15%, transparent);
+}
+
+.cmm-color--rose {
+  --cmm-accent: #f43f5e;
+  --cmm-accent-fg: #fff;
+  --cmm-bg: color-mix(in oklab, #f43f5e 15%, transparent);
+}
+
+.cmm-color--slate {
+  --cmm-accent: #64748b;
+  --cmm-accent-fg: #fff;
+  --cmm-bg: color-mix(in oklab, #64748b 15%, transparent);
+}
 
 .cmm-trail--spaced {
   padding-block: 0.5rem;
@@ -54,9 +120,9 @@
 }
 
 .cmm-trail__sep {
-  color: var(--muted-foreground);
-  opacity: 0.5;
   user-select: none;
+  opacity: 0.5;
+  color: var(--muted-foreground);
 }
 
 .cmm-trail__group {
@@ -66,52 +132,52 @@
 /* Segmented bar design style */
 .cmm-trail--segmented .cmm-trail__group {
   display: inline-flex;
+  overflow: hidden;
   flex-wrap: wrap;
   align-items: stretch;
-  gap: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background-color: var(--card);
-  overflow: hidden;
+  gap: 0;
 }
 
 .cmm-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
   padding: 0.35rem 0.75rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  font-size: var(--text-sm, 0.875rem);
+  transition: all 0.15s ease;
   text-decoration: none;
   color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background-color: var(--muted);
-  transition: all 0.15s ease;
+  font-size: var(--text-sm, 0.875rem);
+  gap: 0.45rem;
 }
 
 .cmm-pill--current {
-  background-color: var(--cmm-accent);
-  border-color: var(--cmm-accent);
   color: var(--cmm-accent-fg);
-  font-weight: 600;
+  border-color: var(--cmm-accent);
+  background-color: var(--cmm-accent);
   box-shadow: var(--shadow-xs);
+  font-weight: 600;
 }
 
 .cmm-pill--current:hover {
-  background-color: var(--cmm-accent);
   color: var(--cmm-accent-fg);
+  background-color: var(--cmm-accent);
 }
 
 /* Expandable Mega-Menu drawer (2-zone layout) */
 .cmm-drawer {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
   z-index: 50;
-  background-color: var(--background);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
+  top: 100%;
+  right: 0;
+  left: 0;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  background-color: var(--background, #fff);
+  box-shadow: var(--shadow-lg, 0 10px 25px -5px rgb(0, 0, 0, 0.1));
 }
 
 .cmm-drawer[hidden],
@@ -125,8 +191,8 @@
 
 /* Classic Dropdown Design Style */
 .cmm-drawer--dropdown {
-  right: auto;
   z-index: 60;
+  right: auto;
   width: max-content;
   min-width: 240px;
   max-width: 320px;
@@ -141,11 +207,11 @@
 
 .cmm-dd-list,
 .cmm-dd-sublist {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   gap: 0.15rem;
 }
 
@@ -157,22 +223,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
   padding: 0.55rem 0.75rem;
-  border-radius: calc(var(--radius) - 2px);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
   text-decoration: none;
   color: var(--foreground);
+  border-radius: calc(var(--radius) - 2px);
   font-size: var(--text-sm, 0.875rem);
   font-weight: var(--font-weight-medium, 500);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  gap: 0.75rem;
 }
 
 .cmm-dd-link:hover,
 .cmm-dd-item:hover > .cmm-dd-link,
 .cmm-dd-link:focus-visible {
-  background-color: var(--muted);
   color: var(--cmm-accent, var(--primary));
   outline: none;
+  background-color: var(--muted);
 }
 
 .cmm-dd-link__left {
@@ -187,25 +255,25 @@
 }
 
 .cmm-dd-arrow {
+  opacity: 0.65;
   font-size: 1rem;
   line-height: 1;
-  opacity: 0.65;
 }
 
 /* 3rd level flyout submenu */
 .cmm-dd-sublist {
-  display: none;
   position: absolute;
+  z-index: 60;
   top: -0.45rem;
   left: calc(100% + 0.35rem);
+  display: none;
   min-width: 220px;
   max-width: 300px;
   padding: 0.45rem;
-  background-color: var(--background);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  background-color: var(--background);
   box-shadow: var(--shadow-lg);
-  z-index: 60;
 }
 
 .cmm-dd-item--has-sub:hover > .cmm-dd-sublist,
@@ -231,9 +299,9 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.5rem;
   padding-right: 2rem;
   border-right: 1px solid var(--border);
+  gap: 1.5rem;
 }
 
 @media (max-width: 960px) {
@@ -248,10 +316,10 @@
 .cmm-panel__lead-link {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  transition: color 0.15s ease;
   text-decoration: none;
   color: var(--foreground);
-  transition: color 0.15s ease;
+  gap: 0.75rem;
 }
 
 .cmm-panel__lead-link:hover {
@@ -280,8 +348,8 @@
 
 .cmm-panel__lead-desc {
   margin: 0;
-  color: var(--foreground);
   opacity: 0.75;
+  color: var(--foreground);
 }
 
 /* Right Main Area */
@@ -299,17 +367,19 @@
   justify-content: center;
   width: 2rem;
   height: 2rem;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+  color: var(--foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background-color: var(--card);
-  color: var(--foreground);
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .cmm-close:hover {
-  background-color: var(--accent);
   border-color: var(--primary);
+  background-color: var(--accent);
 }
 
 /* 3-Level Columns Grid */
@@ -328,12 +398,12 @@
 .cmm-col__header {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
   padding-bottom: 0.65rem;
-  border-bottom: 1px solid var(--border);
+  transition: color 0.15s ease;
   text-decoration: none;
   color: var(--foreground);
-  transition: color 0.15s ease;
+  border-bottom: 1px solid var(--border);
+  gap: 0.3rem;
 }
 
 .cmm-col__header:hover {
@@ -358,36 +428,38 @@
 }
 
 .cmm-col__desc {
+  opacity: 0.7;
+  color: var(--foreground);
   font-size: var(--text-xs, 0.75rem);
   line-height: 1.4;
-  color: var(--foreground);
-  opacity: 0.7;
 }
 
 .cmm-col__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   gap: 0.55rem;
 }
 
 .cmm-col__link {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
   padding: 0.35rem 0.5rem;
-  margin-inline: -0.5rem;
-  border-radius: var(--radius);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
   text-decoration: none;
   color: var(--foreground);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  border-radius: var(--radius);
+  margin-inline: -0.5rem;
+  gap: 0.15rem;
 }
 
 .cmm-col__link:hover {
-  background-color: var(--muted);
   color: var(--cmm-accent, var(--primary));
+  background-color: var(--muted);
 }
 
 .cmm-col__link-row {
@@ -407,10 +479,10 @@
 }
 
 .cmm-col__link-desc {
+  opacity: 0.68;
+  color: var(--foreground);
   font-size: var(--text-xs, 0.75rem);
   line-height: 1.4;
-  color: var(--foreground);
-  opacity: 0.68;
 }
 
 /* 2-Level Compact Cards Grid */
@@ -423,14 +495,17 @@
 .cmm-card {
   display: flex;
   align-items: flex-start;
-  gap: 0.85rem;
   padding: 1rem;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease;
+  text-decoration: none;
+  color: var(--foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background-color: var(--card);
-  text-decoration: none;
-  color: var(--foreground);
-  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+  gap: 0.85rem;
 }
 
 .cmm-card:hover {
@@ -456,27 +531,20 @@
 
 .cmm-icon-box {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   width: 2.5rem;
   height: 2.5rem;
+  color: var(--cmm-accent, var(--primary));
   border-radius: var(--radius);
   background-color: color-mix(in oklab, var(--cmm-accent, var(--primary)) 14%, transparent);
-  color: var(--cmm-accent, var(--primary));
 }
 
 .cmm-icon-box--sm {
   width: 2rem;
   height: 2rem;
 }
-
-
-
-
-
-
-
 
 /* Chevron / Arrow design style with crisp border */
 .cmm-trail--chevron .cmm-trail__inner {
@@ -490,14 +558,15 @@
 .cmm-trail--chevron .cmm-pill {
   --cmm-chevron-cut: 0.65rem;
   --cmm-chevron-border: var(--border);
+
   position: relative;
   z-index: 1;
+  margin-left: calc(var(--cmm-chevron-cut) * -0.55);
+  padding: 0.45rem 1.15rem 0.45rem 1.35rem;
+  transition: color 0.15s ease;
   border: none;
   border-radius: 0;
   background: transparent;
-  padding: 0.45rem 1.15rem 0.45rem 1.35rem;
-  margin-left: calc(var(--cmm-chevron-cut) * -0.55);
-  transition: color 0.15s ease;
 }
 
 .cmm-trail--chevron .cmm-pill:first-of-type {
@@ -506,44 +575,31 @@
 
 /* Outer polygon: border layer */
 .cmm-trail--chevron .cmm-pill::before {
-  content: "";
   position: absolute;
-  inset: 0;
   z-index: -2;
-  background-color: var(--cmm-chevron-border);
-  clip-path: polygon(
-    0% 0%,
-    calc(100% - var(--cmm-chevron-cut)) 0%,
-    100% 50%,
-    calc(100% - var(--cmm-chevron-cut)) 100%,
-    0% 100%,
-    var(--cmm-chevron-cut) 50%
-  );
+  content: "";
   transition: background-color 0.15s ease;
+  background-color: var(--cmm-chevron-border);
+  inset: 0;
+  clip-path: polygon(0% 0%, calc(100% - var(--cmm-chevron-cut)) 0%, 100% 50%, calc(100% - var(--cmm-chevron-cut)) 100%, 0% 100%, var(--cmm-chevron-cut) 50%);
 }
 
 /* Inner polygon: fill layer (inset by 1px to reveal the border) */
 .cmm-trail--chevron .cmm-pill::after {
-  content: "";
   position: absolute;
-  inset: 1px;
   z-index: -1;
-  background-color: var(--muted);
-  clip-path: polygon(
-    0% 0%,
-    calc(100% - var(--cmm-chevron-cut) + 0.5px) 0%,
-    calc(100% - 0.5px) 50%,
-    calc(100% - var(--cmm-chevron-cut) + 0.5px) 100%,
-    0% 100%,
-    calc(var(--cmm-chevron-cut) + 0.5px) 50%
-  );
+  content: "";
   transition: background-color 0.15s ease;
+  background-color: var(--muted);
+  inset: 1px;
+  clip-path: polygon(0% 0%, calc(100% - var(--cmm-chevron-cut) + 0.5px) 0%, calc(100% - 0.5px) 50%, calc(100% - var(--cmm-chevron-cut) + 0.5px) 100%, 0% 100%, calc(var(--cmm-chevron-cut) + 0.5px) 50%);
 }
 
 /* Hover & Keyboard Focus states (light tint + accent border, matching pills) */
 .cmm-trail--chevron .cmm-pill:hover,
 .cmm-trail--chevron .cmm-pill:focus-visible {
   --cmm-chevron-border: var(--cmm-accent);
+
   color: var(--foreground);
   outline: none;
 }
@@ -558,6 +614,7 @@
 .cmm-trail--chevron .cmm-pill--current:hover,
 .cmm-trail--chevron .cmm-pill--current:focus-visible {
   --cmm-chevron-border: var(--cmm-accent);
+
   color: var(--cmm-accent-fg);
 }
 
@@ -579,11 +636,11 @@
 }
 
 .cmm-trail--segmented .cmm-pill {
+  padding: 0.4rem 0.85rem;
   border: none;
   border-right: 1px solid var(--border);
   border-radius: 0;
   background-color: transparent;
-  padding: 0.4rem 0.85rem;
 }
 
 .cmm-trail--segmented .cmm-pill:last-child {
@@ -592,16 +649,16 @@
 
 .cmm-trail--segmented .cmm-pill:hover,
 .cmm-trail--segmented .cmm-pill:focus-visible {
-  background-color: var(--cmm-bg);
   color: var(--foreground);
   outline: 2px solid var(--ring);
   outline-offset: -2px;
+  background-color: var(--cmm-bg);
 }
 
 .cmm-trail--segmented .cmm-pill--current,
 .cmm-trail--segmented .cmm-pill--current:hover {
-  background-color: var(--cmm-accent);
   color: var(--cmm-accent-fg);
+  background-color: var(--cmm-accent);
 }
 
 /* Mobile Drilldown Drawer (< 768px) */
@@ -620,8 +677,8 @@
 
   /* Horizontal single-line scroll for contextual breadcrumbs on mobile */
   .cmm-trail__inner {
-    flex-wrap: nowrap;
     overflow-x: auto;
+    flex-wrap: nowrap;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
@@ -638,15 +695,15 @@
 
 .cmm-mobile {
   position: fixed;
+  z-index: 1200;
   top: calc(var(--drupal-displace-offset-top, 0px) + var(--gin-toolbar-height, 0px) - var(--navbar-scroll-top, 0px));
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 1200;
   display: flex;
   flex-direction: column;
-  background-color: var(--background);
-  color: var(--foreground);
+  color: var(--foreground, #0f172a);
+  background-color: var(--background, #fff);
 }
 
 .cmm-mobile[hidden] {
@@ -664,62 +721,68 @@
 }
 
 .cmm-mobile__heading {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--text-base, 1rem);
   font-weight: var(--font-weight-semibold, 600);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
+
 .cmm-mobile .cmm-close {
   position: static;
+  flex-shrink: 0;
   width: 2.75rem;
   height: 2.75rem;
-  flex-shrink: 0;
 }
 
 .cmm-mobile__body {
-  flex: 1;
   overflow-y: auto;
+  flex: 1;
   padding: 0.75rem 1rem 2rem;
   -webkit-overflow-scrolling: touch;
 }
+
 .cmm-acc {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .cmm-acc[hidden] {
   display: none;
 }
+
 .cmm-acc--l1 > .cmm-acc__item {
   border-bottom: 1px solid var(--border);
 }
+
 .cmm-acc__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
   min-height: 3.25rem;
+  gap: 0.5rem;
 }
 
 .cmm-acc__row:has(.cmm-acc__toggle) {
   cursor: pointer;
 }
+
 .cmm-acc__link {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  padding-block: 0.65rem;
   text-decoration: none;
   color: var(--foreground);
   font-size: var(--text-base, 1rem);
   font-weight: var(--font-weight-semibold, 600);
+  padding-block: 0.65rem;
+  gap: 0.75rem;
 }
 
 .cmm-acc__link:hover {
   color: var(--cmm-accent, var(--primary));
 }
+
 .cmm-acc__icon {
   display: inline-flex;
   color: var(--cmm-accent, var(--primary));
@@ -727,41 +790,47 @@
 
 .cmm-acc__toggle {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+  color: var(--foreground);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background-color: var(--muted);
-  color: var(--foreground);
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .cmm-acc__toggle:hover {
   border-color: var(--primary);
 }
+
 .cmm-acc__caret {
   display: inline-block;
-  font-size: 0.9rem;
   transition: transform 0.2s ease;
+  font-size: 0.9rem;
 }
+
 .cmm-acc__toggle[aria-expanded="true"] .cmm-acc__caret {
   transform: rotate(180deg);
 }
 
 /* Level 2 indentation & hierarchy */
 .cmm-acc--l2 {
-  padding-left: 1rem;
-  padding-bottom: 0.5rem;
   margin-left: 0.75rem;
+  padding-bottom: 0.5rem;
+  padding-left: 1rem;
   border-left: 2px solid var(--border);
 }
+
 .cmm-acc--l2 .cmm-acc__row {
   min-height: 2.75rem;
 }
+
 .cmm-acc--l2 .cmm-acc__link {
   font-size: var(--text-sm, 0.875rem);
   font-weight: var(--font-weight-medium, 500);
@@ -769,16 +838,18 @@
 
 /* Level 3 indentation */
 .cmm-acc--l3 {
-  padding-left: 1rem;
-  padding-bottom: 0.35rem;
   margin-left: 0.5rem;
+  padding-bottom: 0.35rem;
+  padding-left: 1rem;
   border-left: 1px solid var(--border);
 }
+
 .cmm-acc--l3 .cmm-acc__row {
   min-height: 2.4rem;
 }
+
 .cmm-acc--l3 .cmm-acc__link {
+  opacity: 0.88;
   font-size: var(--text-sm, 0.875rem);
   font-weight: 400;
-  opacity: 0.88;
 }

@@ -30,7 +30,9 @@
           const closeDrawer = () => {
             cancelClose();
             drawer.hidden = true;
-            panels.forEach((p) => { p.hidden = true; });
+            panels.forEach((p) => {
+              p.hidden = true;
+            });
             if (activeTrigger) {
               activeTrigger.setAttribute('aria-expanded', 'false');
               activeTrigger = null;
@@ -53,11 +55,14 @@
             let left = triggerRect.left - rootRect.left;
             // Prevent overflowing the right viewport edge.
             if (triggerRect.left + drawerWidth > window.innerWidth - 16) {
-              left = Math.max(16 - rootRect.left, (window.innerWidth - drawerWidth - 16) - rootRect.left);
+              left = Math.max(
+                16 - rootRect.left,
+                window.innerWidth - drawerWidth - 16 - rootRect.left,
+              );
             }
 
             // Anchor directly beneath the hovered header link (bridging the breadcrumbs bar).
-            const top = (triggerRect.bottom - rootRect.top) + 6;
+            const top = triggerRect.bottom - rootRect.top + 6;
 
             drawer.style.left = `${Math.max(0, left)}px`;
             drawer.style.top = `${top}px`;
@@ -70,7 +75,9 @@
               return false;
             }
 
-            panels.forEach((p) => { p.hidden = true; });
+            panels.forEach((p) => {
+              p.hidden = true;
+            });
             if (activeTrigger && activeTrigger !== trigger) {
               activeTrigger.setAttribute('aria-expanded', 'false');
             }
@@ -84,7 +91,9 @@
           };
 
           // Bind header navigation links that have matching panels.
-          const headerLinks = document.querySelectorAll('header a[href], nav a[href]');
+          const headerLinks = document.querySelectorAll(
+            'header a[href], nav a[href]',
+          );
           headerLinks.forEach((link) => {
             if (root.contains(link)) {
               return;
@@ -142,17 +151,22 @@
           });
 
           document.addEventListener('click', (e) => {
-            if (!drawer.hidden && !root.contains(e.target) && (!activeTrigger || !activeTrigger.contains(e.target))) {
+            if (
+              !drawer.hidden &&
+              !root.contains(e.target) &&
+              (!activeTrigger || !activeTrigger.contains(e.target))
+            ) {
               closeDrawer();
             }
           });
         }
 
-
         // 2. Mobile accordion drawer (bound to native header hamburger button).
         const mobileDrawer = root.querySelector('[data-cmm-mobile]');
         const mobileCloseBtn = root.querySelector('[data-cmm-mobile-close]');
-        const themeHamburger = document.querySelector('.navbar--hamburger, [data-drupal-selector="mobile-menu-toggle"]');
+        const themeHamburger = document.querySelector(
+          '.navbar--hamburger, [data-drupal-selector="mobile-menu-toggle"], header button[aria-controls*="nav"], header button[aria-controls*="menu"], .mobile-nav-toggle, .menu-toggle',
+        );
 
         if (mobileDrawer) {
           let lastTrigger = themeHamburger;
@@ -162,7 +176,10 @@
               lastTrigger = trigger;
               trigger.setAttribute('aria-expanded', 'true');
             }
-            document.documentElement.style.setProperty('--navbar-scroll-top', `${window.scrollY}px`);
+            document.documentElement.style.setProperty(
+              '--navbar-scroll-top',
+              `${window.scrollY}px`,
+            );
             mobileDrawer.hidden = false;
             mobileDrawer.setAttribute('aria-hidden', 'false');
             document.documentElement.classList.add('navbar-modal-open');
@@ -179,15 +196,19 @@
           };
 
           if (themeHamburger) {
-            themeHamburger.addEventListener('click', (e) => {
-              e.preventDefault();
-              e.stopImmediatePropagation();
-              if (mobileDrawer.hidden) {
-                openMobile(themeHamburger);
-              } else {
-                closeMobile();
-              }
-            }, true);
+            themeHamburger.addEventListener(
+              'click',
+              (e) => {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                if (mobileDrawer.hidden) {
+                  openMobile(themeHamburger);
+                } else {
+                  closeMobile();
+                }
+              },
+              true,
+            );
           }
 
           if (mobileCloseBtn) {

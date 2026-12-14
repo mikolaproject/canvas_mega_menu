@@ -32,10 +32,10 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    private readonly MenuTreeBuilder $treeBuilder,
-    private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly PathMatcherInterface $pathMatcher,
-    private readonly RouteMatchInterface $routeMatch,
+    protected MenuTreeBuilder $treeBuilder,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected PathMatcherInterface $pathMatcher,
+    protected RouteMatchInterface $routeMatch,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -46,7 +46,7 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     /** @var \Drupal\canvas_mega_menu\MenuTreeBuilder $tree_builder */
     $tree_builder = $container->get('canvas_mega_menu.tree_builder');
-     /** @var \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager */
+    /** @var \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager */
     $entity_type_manager = $container->get('entity_type.manager');
     /** @var \Drupal\Core\Path\PathMatcherInterface $path_matcher */
     $path_matcher = $container->get('path.matcher');

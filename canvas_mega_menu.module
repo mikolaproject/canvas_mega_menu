@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Primary module hooks for Canvas Mega Menu module.
+ * Primary module hooks for Canvas Mega Menu & Contextual Navigation module.
  */
 
 declare(strict_types=1);
@@ -14,6 +14,8 @@ use Drupal\menu_link_content\Form\MenuLinkContentForm;
  * Implements hook_form_BASE_FORM_ID_alter() for menu_link_content_form.
  */
 function canvas_mega_menu_form_menu_link_content_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+  $form['#after_build'][] = 'canvas_mega_menu_menu_link_form_after_build';
+
   $form_object = $form_state->getFormObject();
   if (!$form_object instanceof MenuLinkContentForm) {
     return;
@@ -22,12 +24,25 @@ function canvas_mega_menu_form_menu_link_content_form_alter(array &$form, FormSt
   /** @var \Drupal\menu_link_content\Entity\MenuLinkContent $entity */
   $entity = $form_object->getEntity();
 
-  // Require icon and color attributes only for the main navigation menu.
-  if ($entity->getMenuName() !== 'main') {
-    return;
-  }
-
-  if (isset($form['options']['attributes']['target']) && empty($form['options']['attributes']['target']['#default_value'])) {
+  if ($entity->getMenuName() === 'main' && isset($form['options']['attributes']['target']) && empty($form['options']['attributes']['target']['#default_value'])) {
     $form['options']['attributes']['target']['#default_value'] = '_self';
   }
+}
+
+/**
+ * After-build callback to append Phosphor Icons link under attributes[icon].
+ */
+function canvas_mega_menu_menu_link_form_after_build(array $form, FormStateInterface $form_state): array {
+  $description = t('Select an icon name from the <a href=":url" target="_blank" rel="noopener noreferrer">Phosphor Icons</a> library (for example: <code>folder</code>, <code>house</code>, <code>circles-three-plus</code>).', [
+    ':url' => 'https://phosphoricons.com',
+  ]);
+
+  if (isset($form['attributes']['icon'])) {
+    $form['attributes']['icon']['#description'] = $description;
+  }
+  elseif (isset($form['options']['attributes']['icon'])) {
+    $form['options']['attributes']['icon']['#description'] = $description;
+  }
+
+  return $form;
 }
