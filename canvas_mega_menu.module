@@ -119,12 +119,13 @@ function canvas_mega_menu_register_mobile_menu(string $menu_name): void {
  *   List of menu machine names.
  */
 function _canvas_mega_menu_get_mobile_enabled_menus(): array {
-  $region_menus = &drupal_static(__FUNCTION__);
-  $cached = \Drupal::cache('memory')->get('canvas_mega_menu_registered_menus');
+  $memory_cache = \Drupal::cache('memory');
+  $cached = $memory_cache->get('canvas_mega_menu_registered_menus');
   $menus = $cached ? $cached->data : [];
 
   try {
-    if ($region_menus === NULL) {
+    $cached_regions = $memory_cache->get('canvas_mega_menu_region_menus');
+    if ($cached_regions === FALSE) {
       $region_menus = [];
       $etm = \Drupal::entityTypeManager();
       if ($etm->hasDefinition('page_region')) {
@@ -144,6 +145,10 @@ function _canvas_mega_menu_get_mobile_enabled_menus(): array {
           }
         }
       }
+      $memory_cache->set('canvas_mega_menu_region_menus', $region_menus);
+    }
+    else {
+      $region_menus = $cached_regions->data;
     }
     $menus = array_merge($menus, $region_menus);
 
