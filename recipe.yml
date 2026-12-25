@@ -20,3 +20,8 @@ config:
           label_display: '0'
           provider: canvas_mega_menu
           menu_name: main
+          enable_mega_menu: true
+          mega_menu_style: mega
+          enable_breadcrumbs: true
+          breadcrumbs_style: default
+          enable_mobile_menu: true

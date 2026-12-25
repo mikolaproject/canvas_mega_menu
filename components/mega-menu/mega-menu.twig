@@ -8,11 +8,12 @@
   {% if enable_breadcrumbs and trail_chain is not empty %}
     {% set style = breadcrumbs_style ?? 'default' %}
     {% set is_default_style = style == 'default' %}
-    <nav class="cmm-trail w-full{{ vertical_spacing ? ' cmm-trail--spaced' : '' }}{{ not is_default_style ? ' cmm-trail--' ~ style : '' }}" aria-label="{{ 'Contextual navigation'|t }}">
-      <div class="container mx-auto cmm-trail__inner">
-        <div class="cmm-trail__group">
-          {% if show_home %}
-            <a href="{{ front_url }}" class="cmm-home" aria-label="{{ 'Home'|t }}">
+    <div class="container mx-auto px-4">
+      <nav class="cmm-trail container mx-auto w-full{{ vertical_spacing ? ' my-2 md:my-3 2xl:my-4 cmm-trail--spaced' : '' }}{{ not is_default_style ? ' cmm-trail--' ~ style : '' }}" aria-label="{{ 'Contextual navigation'|t }}">
+        <div class="cmm-trail__inner m-0 flex list-none flex-row items-center gap-1 p-0 font-body leading-none text-foreground md:gap-2">
+          <div class="cmm-trail__group">
+            {% if show_home %}
+              <a href="{{ front_url }}" class="cmm-home flex items-center no-underline hover:opacity-80" aria-label="{{ 'Home'|t }}">
               {{ icon('phosphor', 'house', { size: 20 }) }}
               <span class="sr-only">{{ 'Home'|t }}</span>
             </a>
@@ -46,8 +47,9 @@
             {% endif %}
           {% endfor %}
         </div>
-      </div>
-    </nav>
+        </div>
+      </nav>
+    </div>
   {% endif %}
 
   {# 2. Expandable Mega-Menu / Classic Dropdown drawer triggered by top-level menu clicks. #}
@@ -55,7 +57,7 @@
     {% set menu_style = mega_menu_style ?? 'mega' %}
     {% set is_dropdown = menu_style == 'dropdown' %}
     <div class="cmm-drawer{{ is_dropdown ? ' cmm-drawer--dropdown' : '' }}" data-cmm-drawer data-cmm-menu-style="{{ menu_style }}" hidden>
-      <div class="{{ is_dropdown ? 'cmm-dropdown__inner' : 'container mx-auto cmm-drawer__inner' }}">
+      <div class="{{ is_dropdown ? 'cmm-dropdown__inner' : 'container mx-auto px-4 cmm-drawer__inner' }}">
         {% for root_item in menu_tree %}
           {% if root_item.children is not empty %}
             <section

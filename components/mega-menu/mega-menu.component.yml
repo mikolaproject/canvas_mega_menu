@@ -1,16 +1,20 @@
 $schema: https://drupalcode.org
 name: Canvas Mega Menu
-status: experimental
+status: stable
 description: 'Internal SDC component rendered by the Canvas Mega Menu block.'
 props:
   type: object
   properties:
     menu_tree:
-      type: string
-      title: 'Full Menu Tree (JSON)'
+      type:
+        - array
+        - string
+      title: 'Full Menu Tree'
     trail_chain:
-      type: string
-      title: 'Active Trail Chain (JSON)'
+      type:
+        - array
+        - string
+      title: 'Active Trail Chain'
     show_home:
       type: boolean
       title: 'Show Home link'

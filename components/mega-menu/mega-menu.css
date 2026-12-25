@@ -30,7 +30,7 @@
 /* Independent container for use with themes that don't include Tailwind
    Fallback container for themes without Tailwind (does not override .container in Mercury/Byte)
    Grid container for Drupal CMS 2.0 (94rem by default; can be overridden via --container-max-width) */
-:where(.cmm-trail__inner, .cmm-drawer__inner) {
+:where(.cmm-drawer__inner) {
   width: 100%;
   max-width: var(--container-max-width, 94rem);
   margin-inline: auto;
@@ -92,18 +92,18 @@
 }
 
 .cmm-trail--spaced {
-  padding-block: 0.5rem;
+  margin-block: 0.5rem;
 }
 
 @media (min-width: 768px) {
   .cmm-trail--spaced {
-    padding-block: 0.75rem;
+    margin-block: 0.75rem;
   }
 }
 
 @media (min-width: 1536px) {
   .cmm-trail--spaced {
-    padding-block: 1rem;
+    margin-block: 1rem;
   }
 }
 
@@ -284,6 +284,16 @@
 .cmm-dd-item--has-sub:hover > .cmm-dd-sublist,
 .cmm-dd-item--has-sub:focus-within > .cmm-dd-sublist {
   display: flex;
+}
+
+.cmm-drawer--flip-sub .cmm-dd-sublist {
+  right: calc(100% + 0.35rem);
+  left: auto;
+}
+
+.cmm-drawer--flip-sub .cmm-dd-sublist::before {
+  right: -0.6rem;
+  left: auto;
 }
 
 .cmm-panel__layout {

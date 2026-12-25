@@ -1,42 +1,85 @@
-# Canvas Mega Menu & Contextual Navigation
+# Canvas Mega Menu
 
-Provides a contextual mega-menu drawer, customizable breadcrumbs bar, and a
-3-level mobile accordion navigation component for Drupal Canvas and Drupal CMS
-2.0 themes.
+Navigation module for Drupal 11 and Drupal Canvas built around the native
+Single Directory Component `canvas_mega_menu:mega-menu`. It renders desktop
+submenus, a contextual active-trail bar, and a responsive mobile accordion from
+standard Drupal menu trees.
 
 ## Features
 
-- **Desktop 2-Zone Mega-Menu**: Displays a root section overview on the left
-  and a 2-level or 3-level column/card grid on the right with descriptions,
-  Phosphor icons, and theme color tokens.
-- **Contextual Breadcrumbs Bar**: Replaces standard breadcrumbs with
-  interactive pills, chevron arrows, or a segmented bar, including direct
-  child navigation links.
-- **Mobile Accordion Drawer**: Replaces the default mobile menu toggle on
-  viewports below 768px with a native 3-level vertical accordion.
-- **Drupal Canvas Ready**: All display options (menu selection, breadcrumbs
-  styles, icons, vertical spacing, top/bottom borders, and mobile drawer) are
-  configurable directly in the Canvas visual editor.
+### Desktop Mega-Menu and Dropdown Modes
+
+On viewports from `768px` upward, hovering or focusing top-level header links
+opens an expandable drawer populated from the configured menu tree up to three
+levels deep:
+
+- **Full-width mega-menu (`mega`)**: Pairs a left overview panel (root icon,
+  heading, arrow link, and description) with an adaptive right area. Menus with
+  third-level items render as multi-column groups; two-level menus switch to
+  description cards when child descriptions are set, or compact links when they
+  are omitted.
+- **Classic dropdown (`dropdown`)**: Anchors a narrow panel beneath the active
+  header link and opens third-level items in side flyout lists on hover or focus.
+
+### Contextual Active-Trail Bar
+
+When enabled, the bar builds the chain from parent links to the current page
+and optionally appends direct child links so visitors can move both upward and
+deeper inside the current section. Turning child links off leaves a linear
+breadcrumb chain. The bar supports `default` pills separated by slashes,
+`chevron` arrows, and a `segmented` container, along with toggles for the home
+link, Phosphor icons, vertical spacing, and top or bottom borders.
+
+### Mobile Three-Level Accordion
+
+For menus registered by the block, the module applies the
+`menu--canvas-mega-menu.html.twig` template and loads up to three enabled
+levels regardless of header block depth limits. Below `768px`, parent rows
+expose expandable accordion buttons with `aria-expanded` state management.
+
+### Phosphor Icons, Color Tokens, and Descriptions
+
+During installation, `canvas_mega_menu_install()` adds two fields to
+`menu_link_attributes.config`:
+
+- **Phosphor Icon (`icon`)**: Stores an icon slug from
+  [Phosphor Icons](https://phosphoricons.com) (such as `house`, `folder`, or
+  `rocket-launch`), validated against `/^[a-z0-9-]+$/` and rendered in Twig via
+  Drupal's `icon('phosphor', ...)` helper.
+- **Accent Color (`color`)**: Maps each link to theme variables (`primary`,
+  `secondary`, `accent`) or palette tokens (`blue`, `emerald`, `amber`,
+  `purple`, `rose`, `slate`) applied through `cmm-color--*` classes.
+
+Standard Drupal menu link descriptions appear beneath section overviews,
+column headers, sub-links, and feature cards. When editing inside Drupal Canvas
+or Experience Builder preview routes, the block populates a sample trail from
+the first menu branch so the bar remains visible before a page trail exists.
 
 ## Requirements
 
-- Drupal 11.x
-- [Drupal Canvas](https://drupal.org)
-- Any Drupal CMS 2.0 compatible theme (providing `--background`,
-  `--foreground`, `--border`, and `--radius` CSS custom properties)
+- Drupal 11 (`^11`)
+- Drupal Canvas (`drupal/canvas`)
+- Menu Link Attributes (`drupal/menu_link_attributes`)
+- Phosphor Icons provider supporting Twig `icon('phosphor', ...)` calls
+- Theme CSS custom properties (`--background`, `--foreground`, `--border`,
+  `--radius`), with built-in fallback variables when absent
+
+Project releases and issue tracking live on the
+[Canvas Mega Menu page](https://classic.drupal.org/project/canvas_mega_menu).
 
 ## Installation
 
-1. Install as you would normally install a contributed Drupal module.
-   See the [Installing Drupal Modules](https://drupal.org)
-   guide for further information.
-2. Enable the **Canvas Mega Menu** module.
+1. Require the package with `composer require 'drupal/canvas_mega_menu:^1.0'`.
+2. Enable the module via **Extend** (`/admin/modules`) or run
+   `drush en canvas_mega_menu`.
 
 ## Configuration
 
-1. Open the Drupal Canvas editor on a page or global page region.
-2. Add the **Canvas Mega Menu & Contextual Navigation** block from the
-   component library.
-3. Configure the target menu, breadcrumbs design style (`Standard pills`,
-   `Chevron arrows`, or `Segmented bar`), border visibility, and mobile menu
-   settings in the block configuration panel.
+1. Open **Structure > Menus** (`/admin/structure/menu`) and populate link
+   descriptions, **Phosphor Icon** names, and **Accent Color** selections.
+2. Place the **Mercury Contextual Mega Navigation** (`canvas_mega_menu_block`)
+   block in Drupal Canvas or under **Structure > Block layout**
+   (`/admin/structure/block`).
+3. Choose the target menu, desktop mode (`mega` or `dropdown`), trail style
+   (`default`, `chevron`, or `segmented`), border toggles, and mobile menu
+   replacement option.

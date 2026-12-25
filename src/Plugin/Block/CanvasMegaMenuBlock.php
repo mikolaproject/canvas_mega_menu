@@ -250,8 +250,8 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
       '#type' => 'component',
       '#component' => 'canvas_mega_menu:mega-menu',
       '#props' => [
-        'menu_tree' => json_encode(($enable_mega_menu || $enable_mobile_menu) ? $data['tree'] : [], JSON_THROW_ON_ERROR),
-        'trail_chain' => json_encode($trail_chain, JSON_THROW_ON_ERROR),
+        'menu_tree' => ($enable_mega_menu || $enable_mobile_menu) ? $data['tree'] : [],
+        'trail_chain' => $trail_chain,
         'enable_mega_menu' => $enable_mega_menu,
         'mega_menu_style' => $this->configuration['mega_menu_style'] ?? 'mega',
         'enable_breadcrumbs' => $enable_breadcrumbs && (!$is_front || $is_canvas_preview),

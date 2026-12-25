@@ -1,4 +1,30 @@
 ((Drupal, once) => {
+  const activeInstances = new Set();
+  let globalListenersBound = false;
+
+  const ensureGlobalListeners = () => {
+    if (globalListenersBound) {
+      return;
+    }
+    globalListenersBound = true;
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        activeInstances.forEach((instance) => {
+          if (!instance.drawer.hidden) {
+            instance.closeDrawer();
+          }
+        });
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      activeInstances.forEach((instance) => {
+        instance.handleOutsideClick(e.target);
+      });
+    });
+  };
+
   Drupal.behaviors.canvasMegaMenu = {
     attach(context) {
       once('canvas-mega-menu', '[data-cmm-root]', context).forEach((root) => {
@@ -48,23 +74,29 @@
             if (!isDropdown || !trigger) {
               return;
             }
+            const viewportWidth = document.documentElement.clientWidth;
             const rootRect = root.getBoundingClientRect();
             const triggerRect = trigger.getBoundingClientRect();
             const drawerWidth = drawer.offsetWidth || 260;
 
-            let left = triggerRect.left - rootRect.left;
-            // Prevent overflowing the right viewport edge.
-            if (triggerRect.left + drawerWidth > window.innerWidth - 16) {
-              left = Math.max(
-                16 - rootRect.left,
-                window.innerWidth - drawerWidth - 16 - rootRect.left,
-              );
-            }
+            const minLeft = 16 - rootRect.left;
+            const maxLeft = viewportWidth - drawerWidth - 16 - rootRect.left;
+            const desiredLeft = triggerRect.left - rootRect.left;
+            const left = Math.max(minLeft, Math.min(desiredLeft, maxLeft));
+
+            const drawerLeftEdge = rootRect.left + left;
+            const drawerRightEdge = drawerLeftEdge + drawerWidth;
+            const rightSpace = viewportWidth - drawerRightEdge;
+            const leftSpace = drawerLeftEdge;
+            drawer.classList.toggle(
+              'cmm-drawer--flip-sub',
+              rightSpace < 310 && leftSpace > rightSpace,
+            );
 
             // Anchor directly beneath the hovered header link (bridging the breadcrumbs bar).
             const top = triggerRect.bottom - rootRect.top + 6;
 
-            drawer.style.left = `${Math.max(0, left)}px`;
+            drawer.style.left = `${left}px`;
             drawer.style.top = `${top}px`;
           };
 
@@ -144,20 +176,19 @@
 
           closeBtn.forEach((btn) => btn.addEventListener('click', closeDrawer));
 
-          document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !drawer.hidden) {
-              closeDrawer();
-            }
-          });
-
-          document.addEventListener('click', (e) => {
-            if (
-              !drawer.hidden &&
-              !root.contains(e.target) &&
-              (!activeTrigger || !activeTrigger.contains(e.target))
-            ) {
-              closeDrawer();
-            }
+          ensureGlobalListeners();
+          activeInstances.add({
+            drawer,
+            closeDrawer,
+            handleOutsideClick(target) {
+              if (
+                !drawer.hidden &&
+                !root.contains(target) &&
+                (!activeTrigger || !activeTrigger.contains(target))
+              ) {
+                closeDrawer();
+              }
+            },
           });
         }
       });

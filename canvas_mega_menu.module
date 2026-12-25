@@ -11,6 +11,7 @@ use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Menu\MenuTreeParameters;
+use Drupal\canvas_mega_menu\MenuTreeBuilder;
 use Drupal\menu_link_content\Form\MenuLinkContentForm;
 
 /**
@@ -77,27 +78,16 @@ function canvas_mega_menu_preprocess_menu(array &$variables): void {
  * Recursively enriches menu items with icon and color attributes.
  */
 function _canvas_mega_menu_enrich_menu_items(array &$items): void {
-  $allowed_colors = [
-    'primary',
-    'secondary',
-    'accent',
-    'blue',
-    'emerald',
-    'amber',
-    'purple',
-    'rose',
-    'slate',
-  ];
-
   foreach ($items as &$item) {
     $options = $item['url']->getOptions();
     $attrs = $options['attributes'] ?? [];
 
     $icon = is_string($attrs['icon'] ?? NULL) ? trim($attrs['icon']) : '';
+    $valid_icon = ($icon !== '' && preg_match('/^[a-z0-9-]+$/', $icon) === 1) ? $icon : '';
     $color = is_string($attrs['color'] ?? NULL) ? trim($attrs['color']) : 'primary';
 
-    $item['cmm_icon'] = $icon;
-    $item['cmm_color'] = in_array($color, $allowed_colors, TRUE) ? $color : 'primary';
+    $item['cmm_icon'] = $valid_icon;
+    $item['cmm_color'] = in_array($color, MenuTreeBuilder::ALLOWED_COLORS, TRUE) ? $color : 'primary';
 
     if (!empty($item['below'])) {
       _canvas_mega_menu_enrich_menu_items($item['below']);
@@ -129,28 +119,33 @@ function canvas_mega_menu_register_mobile_menu(string $menu_name): void {
  *   List of menu machine names.
  */
 function _canvas_mega_menu_get_mobile_enabled_menus(): array {
+  $region_menus = &drupal_static(__FUNCTION__);
   $cached = \Drupal::cache('memory')->get('canvas_mega_menu_registered_menus');
   $menus = $cached ? $cached->data : [];
 
   try {
-    $etm = \Drupal::entityTypeManager();
-    if ($etm->hasDefinition('page_region')) {
-      foreach ($etm->getStorage('page_region')->loadMultiple() as $region) {
-        if (!$region->status()) {
-          continue;
-        }
-        $tree = $region->get('component_tree') ?? [];
-        foreach ($tree as $item) {
-          if (($item['component_id'] ?? '') === 'block.canvas_mega_menu_block') {
-            $inputs = is_string($item['inputs'] ?? NULL) ? json_decode($item['inputs'], TRUE) : ($item['inputs'] ?? []);
-            $enabled = $inputs['enable_mobile_menu'] ?? TRUE;
-            if ($enabled && !empty($inputs['menu_name'])) {
-              $menus[] = (string) $inputs['menu_name'];
+    if ($region_menus === NULL) {
+      $region_menus = [];
+      $etm = \Drupal::entityTypeManager();
+      if ($etm->hasDefinition('page_region')) {
+        foreach ($etm->getStorage('page_region')->loadMultiple() as $region) {
+          if (!$region->status()) {
+            continue;
+          }
+          $tree = $region->get('component_tree') ?? [];
+          foreach ($tree as $item) {
+            if (($item['component_id'] ?? '') === 'block.canvas_mega_menu_block') {
+              $inputs = is_string($item['inputs'] ?? NULL) ? json_decode($item['inputs'], TRUE) : ($item['inputs'] ?? []);
+              $enabled = $inputs['enable_mobile_menu'] ?? TRUE;
+              if ($enabled && !empty($inputs['menu_name'])) {
+                $region_menus[] = (string) $inputs['menu_name'];
+              }
             }
           }
         }
       }
     }
+    $menus = array_merge($menus, $region_menus);
 
     $route_match = \Drupal::routeMatch();
     foreach (['canvas_page', 'entity'] as $param_name) {
@@ -183,9 +178,39 @@ function _canvas_mega_menu_get_mobile_enabled_menus(): array {
  * Implements hook_entity_presave().
  */
 function canvas_mega_menu_entity_presave(EntityInterface $entity): void {
-  if (in_array($entity->getEntityTypeId(), ['page_region', 'canvas_page'], TRUE)) {
-    Cache::invalidateTags(['config:system.menu.main']);
+  if (!in_array($entity->getEntityTypeId(), ['page_region', 'canvas_page'], TRUE)) {
+    return;
   }
+
+  $menu_names = ['main'];
+  $trees = [];
+  if ($entity->getEntityTypeId() === 'page_region' && method_exists($entity, 'get')) {
+    $trees[] = $entity->get('component_tree') ?? [];
+  }
+  elseif (method_exists($entity, 'hasField')) {
+    foreach (['components', 'component_tree'] as $field_name) {
+      if ($entity->hasField($field_name)) {
+        $trees[] = $entity->get($field_name)->getValue();
+      }
+    }
+  }
+
+  foreach ($trees as $tree) {
+    foreach ($tree as $item) {
+      if (($item['component_id'] ?? '') === 'block.canvas_mega_menu_block') {
+        $inputs = is_string($item['inputs'] ?? NULL) ? json_decode($item['inputs'], TRUE) : ($item['inputs'] ?? []);
+        if (!empty($inputs['menu_name'])) {
+          $menu_names[] = (string) $inputs['menu_name'];
+        }
+      }
+    }
+  }
+
+  $tags = array_map(
+    static fn(string $name): string => 'config:system.menu.' . $name,
+    array_values(array_unique($menu_names)),
+  );
+  Cache::invalidateTags($tags);
 }
 
 /**

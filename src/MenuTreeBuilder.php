@@ -13,6 +13,18 @@ use Drupal\Core\Menu\MenuTreeParameters;
  */
 final class MenuTreeBuilder {
 
+  public const ALLOWED_COLORS = [
+    'primary',
+    'secondary',
+    'accent',
+    'blue',
+    'emerald',
+    'amber',
+    'purple',
+    'rose',
+    'slate',
+  ];
+
   public function __construct(
     private readonly MenuLinkTreeInterface $menuTree,
     private readonly MenuActiveTrailInterface $activeTrail,
@@ -74,13 +86,21 @@ final class MenuTreeBuilder {
         }
       }
 
+      $raw_icon = is_string($attributes['icon'] ?? NULL) ? trim($attributes['icon']) : '';
+      $icon = ($raw_icon !== '' && preg_match('/^[a-z0-9-]+$/', $raw_icon) === 1)
+        ? $raw_icon
+        : 'folder';
+
+      $raw_color = is_string($attributes['color'] ?? NULL) ? trim($attributes['color']) : '';
+      $color = in_array($raw_color, self::ALLOWED_COLORS, TRUE) ? $raw_color : 'primary';
+
       $items[] = [
         'id' => $plugin_id,
         'title' => (string) $link->getTitle(),
         'description' => (string) $link->getDescription(),
         'url' => $url_obj->toString(),
-        'icon' => $attributes['icon'] ?? 'folder',
-        'color' => $attributes['color'] ?? 'primary',
+        'icon' => $icon,
+        'color' => $color,
         'in_active_trail' => (bool) $element->inActiveTrail,
         'is_current' => $plugin_id === $active_plugin_id,
         'has_grandchildren' => $has_grandchildren,

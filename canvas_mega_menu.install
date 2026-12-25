@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+use Drupal\canvas_mega_menu\MenuTreeBuilder;
+
 /**
  * Implements hook_install().
  */
@@ -19,20 +21,17 @@ function canvas_mega_menu_install(): void {
     'description' => 'Enter the Phosphor icon name (e.g., house, folder-open, rocket-launch).',
   ];
 
+  $theme_tokens = ['primary', 'secondary', 'accent'];
+  $color_options = [];
+  foreach (MenuTreeBuilder::ALLOWED_COLORS as $token) {
+    $label = ucfirst($token);
+    $color_options[$token] = in_array($token, $theme_tokens, TRUE) ? $label . ' (Theme)' : $label;
+  }
+
   $attributes['color'] = [
     'label' => 'Accent Color',
     'description' => 'Select the visual color token for this navigation item.',
-    'options' => [
-      'primary' => 'Primary (Theme)',
-      'secondary' => 'Secondary (Theme)',
-      'accent' => 'Accent (Theme)',
-      'blue' => 'Blue',
-      'emerald' => 'Emerald',
-      'amber' => 'Amber',
-      'purple' => 'Purple',
-      'rose' => 'Rose',
-      'slate' => 'Slate',
-    ],
+    'options' => $color_options,
   ];
 
   $config->set('attributes', $attributes)->save();
@@ -45,15 +44,6 @@ function canvas_mega_menu_uninstall(): void {
   $config = \Drupal::configFactory()->getEditable('menu_link_attributes.config');
   $attributes = $config->get('attributes') ?? [];
 
-  $attributes['target'] = [
-    'label' => 'Target',
-    'description' => 'Select where the link should open.',
-    'options' => [
-      '_self' => 'Same window (_self)',
-      '_blank' => 'New window (_blank)',
-    ],
-    'default_value' => '_self',
-  ];
-
+  unset($attributes['icon'], $attributes['color']);
   $config->set('attributes', $attributes)->save();
 }
