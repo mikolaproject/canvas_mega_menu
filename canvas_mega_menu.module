@@ -28,6 +28,31 @@ function canvas_mega_menu_theme(array $existing, string $type, string $theme, st
 }
 
 /**
+ * Implements hook_preprocess_block().
+ */
+function canvas_mega_menu_preprocess_block(array &$variables): void {
+  if (($variables['base_plugin_id'] ?? '') !== 'system_menu_block') {
+    return;
+  }
+  $region = (string) ($variables['elements']['#configuration']['region'] ?? $variables['configuration']['region'] ?? '');
+  if ($region !== '' && isset($variables['content']) && is_array($variables['content'])) {
+    $variables['content']['#cmm_region'] = $region;
+  }
+}
+
+/**
+ * Checks whether menu variables belong to a footer region or block.
+ */
+function _canvas_mega_menu_is_footer_menu(array $variables): bool {
+  $region = (string) ($variables['cmm_region'] ?? $variables['attributes']['data-region'] ?? $variables['theme_hook_original'] ?? '');
+  if (str_contains(strtolower($region), 'footer')) {
+    return TRUE;
+  }
+  $plugin_id = (string) ($variables['plugin_id'] ?? '');
+  return str_contains(strtolower($plugin_id), 'footer');
+}
+
+/**
  * Implements hook_theme_suggestions_menu_alter().
  */
 function canvas_mega_menu_theme_suggestions_menu_alter(array &$suggestions, array $variables): void {
@@ -36,6 +61,9 @@ function canvas_mega_menu_theme_suggestions_menu_alter(array &$suggestions, arra
     return;
   }
 
+  if (_canvas_mega_menu_is_footer_menu($variables)) {
+    return;
+  }
   $target_menus = _canvas_mega_menu_get_mobile_enabled_menus();
   if (in_array($menu_name, $target_menus, TRUE)) {
     $suggestions[] = 'menu__canvas_mega_menu';
@@ -47,6 +75,9 @@ function canvas_mega_menu_theme_suggestions_menu_alter(array &$suggestions, arra
  */
 function canvas_mega_menu_preprocess_menu(array &$variables): void {
   $menu_name = $variables['menu_name'] ?? '';
+  if (_canvas_mega_menu_is_footer_menu($variables)) {
+    return;
+  }
   $target_menus = _canvas_mega_menu_get_mobile_enabled_menus();
   if (!in_array($menu_name, $target_menus, TRUE)) {
     return;
@@ -71,6 +102,7 @@ function canvas_mega_menu_preprocess_menu(array &$variables): void {
     $variables['items'] = $built['#items'];
   }
 
+  $variables['cmm_icon_pack'] = 'phosphor';
   _canvas_mega_menu_enrich_menu_items($variables['items']);
 }
 
@@ -83,7 +115,7 @@ function _canvas_mega_menu_enrich_menu_items(array &$items): void {
     $attrs = $options['attributes'] ?? [];
 
     $icon = is_string($attrs['icon'] ?? NULL) ? trim($attrs['icon']) : '';
-    $valid_icon = ($icon !== '' && preg_match('/^[a-z0-9-]+$/', $icon) === 1) ? $icon : '';
+    $valid_icon = ($icon !== '' && preg_match('/^[a-z0-9_-]+$/', $icon) === 1) ? $icon : '';
     $color = is_string($attrs['color'] ?? NULL) ? trim($attrs['color']) : 'primary';
 
     $item['cmm_icon'] = $valid_icon;
@@ -187,7 +219,7 @@ function canvas_mega_menu_entity_presave(EntityInterface $entity): void {
     return;
   }
 
-  $menu_names = ['main'];
+  $menu_names = _canvas_mega_menu_get_mobile_enabled_menus();
   $trees = [];
   if ($entity->getEntityTypeId() === 'page_region' && method_exists($entity, 'get')) {
     $trees[] = $entity->get('component_tree') ?? [];
@@ -232,7 +264,7 @@ function canvas_mega_menu_form_menu_link_content_form_alter(array &$form, FormSt
   /** @var \Drupal\menu_link_content\Entity\MenuLinkContent $entity */
   $entity = $form_object->getEntity();
 
-  if ($entity->getMenuName() === 'main' && isset($form['options']['attributes']['target']) && empty($form['options']['attributes']['target']['#default_value'])) {
+  if (in_array($entity->getMenuName(), _canvas_mega_menu_get_mobile_enabled_menus(), TRUE) && isset($form['options']['attributes']['target']) && empty($form['options']['attributes']['target']['#default_value'])) {
     $form['options']['attributes']['target']['#default_value'] = '_self';
   }
 }

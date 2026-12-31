@@ -56,6 +56,5 @@ libraryOverrides:
   js:
     mega-menu.js: {}
   dependencies:
-    - core/jquery
     - core/drupal
     - core/once

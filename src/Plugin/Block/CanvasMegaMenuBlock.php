@@ -196,13 +196,16 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
     $this->configuration['enable_mega_menu'] = (bool) $form_state->getValue('enable_mega_menu');
     $this->configuration['mega_menu_style'] = (string) $form_state->getValue('mega_menu_style');
     $this->configuration['enable_breadcrumbs'] = (bool) $form_state->getValue('enable_breadcrumbs');
-    $this->configuration['vertical_spacing'] = (bool) $form_state->getValue('vertical_spacing');
+    $show_top_border = (bool) $form_state->getValue('show_top_border');
+    $show_bottom_border = (bool) $form_state->getValue('show_bottom_border');
+    $vertical_spacing = (bool) $form_state->getValue('vertical_spacing') || $show_top_border || $show_bottom_border;
+    $this->configuration['vertical_spacing'] = $vertical_spacing;
     $this->configuration['show_trail_children'] = (bool) $form_state->getValue('show_trail_children');
     $this->configuration['show_home'] = (bool) $form_state->getValue('show_home');
     $this->configuration['show_trail_icons'] = (bool) $form_state->getValue('show_trail_icons');
     $this->configuration['breadcrumbs_style'] = $form_state->getValue('breadcrumbs_style');
-    $this->configuration['show_top_border'] = (bool) $form_state->getValue('show_top_border');
-    $this->configuration['show_bottom_border'] = (bool) $form_state->getValue('show_bottom_border');
+    $this->configuration['show_top_border'] = $show_top_border;
+    $this->configuration['show_bottom_border'] = $show_bottom_border;
     $this->configuration['enable_mobile_menu'] = (bool) $form_state->getValue('enable_mobile_menu');
   }
 
@@ -213,7 +216,9 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
     $menu_name = $this->configuration['menu_name'] ?? 'main';
     $enable_mega_menu = (bool) ($this->configuration['enable_mega_menu'] ?? TRUE);
     $enable_breadcrumbs = (bool) ($this->configuration['enable_breadcrumbs'] ?? TRUE);
-    $vertical_spacing = (bool) ($this->configuration['vertical_spacing'] ?? TRUE);
+    $show_top_border = (bool) ($this->configuration['show_top_border'] ?? FALSE);
+    $show_bottom_border = (bool) ($this->configuration['show_bottom_border'] ?? TRUE);
+    $vertical_spacing = (bool) ($this->configuration['vertical_spacing'] ?? TRUE) || $show_top_border || $show_bottom_border;
     $show_trail_children = (bool) ($this->configuration['show_trail_children'] ?? TRUE);
     $is_front = $this->pathMatcher->isFrontPage();
 
@@ -260,11 +265,11 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
         'show_trail_icons' => (bool) ($this->configuration['show_trail_icons'] ?? TRUE),
         'breadcrumbs_style' => $this->configuration['breadcrumbs_style'] ?? 'default',
         'show_home' => (bool) ($this->configuration['show_home'] ?? TRUE),
-        'show_top_border' => (bool) ($this->configuration['show_top_border'] ?? FALSE),
-        'show_bottom_border' => (bool) ($this->configuration['show_bottom_border'] ?? TRUE),
+        'show_top_border' => $show_top_border,
+        'show_bottom_border' => $show_bottom_border,
       ],
       '#cache' => [
-        'contexts' => ['route', 'route.name', 'url.path.is_front', 'user.permissions'],
+        'contexts' => ['route', 'route.name', 'url.path', 'url.path.is_front', 'languages:language_interface', 'user.permissions'],
         'tags' => ['config:system.menu.' . $menu_name],
       ],
     ];

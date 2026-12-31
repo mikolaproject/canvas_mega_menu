@@ -87,7 +87,7 @@ final class MenuTreeBuilder {
       }
 
       $raw_icon = is_string($attributes['icon'] ?? NULL) ? trim($attributes['icon']) : '';
-      $icon = ($raw_icon !== '' && preg_match('/^[a-z0-9-]+$/', $raw_icon) === 1)
+      $icon = ($raw_icon !== '' && preg_match('/^[a-z0-9_-]+$/', $raw_icon) === 1)
         ? $raw_icon
         : 'folder';
 

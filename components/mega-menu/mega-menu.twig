@@ -1,21 +1,26 @@
+{% set icon_pack = icon_pack|default('phosphor') %}
 {% set menu_tree = menu_tree is iterable ? menu_tree : menu_tree|cmm_json_decode %}
 {% set trail_chain = trail_chain is iterable ? trail_chain : trail_chain|cmm_json_decode %}
 {% set front_url = path('<front>') %}
 
-<div class="cmm-wrapper{{ (show_top_border ?? false) ? ' cmm-wrapper--border-top' : '' }}{{ (show_bottom_border ?? true) ? ' cmm-wrapper--border-bottom' : '' }}" data-cmm-root>
+<div class="cmm-wrapper" data-cmm-root data-cmm-menu="{{ menu_name|default('') }}">
 
   {# 1. Contextual navigation bar (replaces standard breadcrumbs). #}
   {% if enable_breadcrumbs and trail_chain is not empty %}
     {% set style = breadcrumbs_style ?? 'default' %}
     {% set is_default_style = style == 'default' %}
-    <div class="container mx-auto px-4">
-      <nav class="cmm-trail container mx-auto w-full{{ vertical_spacing ? ' my-2 md:my-3 2xl:my-4 cmm-trail--spaced' : '' }}{{ not is_default_style ? ' cmm-trail--' ~ style : '' }}" aria-label="{{ 'Contextual navigation'|t }}">
+    {% set has_top_border = show_top_border ?? false %}
+    {% set has_bottom_border = show_bottom_border ?? true %}
+    {% set has_spacing = (vertical_spacing ?? false) or has_top_border or has_bottom_border %}
+    <div class="cmm-trail-bar{{ has_top_border ? ' cmm-wrapper--border-top' : '' }}{{ has_bottom_border ? ' cmm-wrapper--border-bottom' : '' }}">
+      <div class="cmm-container container mx-auto px-4">
+        <nav class="cmm-trail container mx-auto w-full{{ has_spacing ? ' cmm-trail--spaced' : '' }}{{ not is_default_style ? ' cmm-trail--' ~ style : '' }}" aria-label="{{ 'Contextual navigation'|t }}">
         <div class="cmm-trail__inner m-0 flex list-none flex-row items-center gap-1 p-0 font-body leading-none text-foreground md:gap-2">
           <div class="cmm-trail__group">
             {% if show_home %}
               <a href="{{ front_url }}" class="cmm-home flex items-center no-underline hover:opacity-80" aria-label="{{ 'Home'|t }}">
-              {{ icon('phosphor', 'house', {size: 20}) }}
-              <span class="sr-only">{{ 'Home'|t }}</span>
+              {{ icon(icon_pack, 'house', {size: 20}) }}
+              <span class="cmm-sr-only sr-only">{{ 'Home'|t }}</span>
             </a>
           {% endif %}
 
@@ -29,7 +34,7 @@
                 <div class="cmm-pill cmm-pill--current cmm-color--{{ item.color }}" aria-current="page">
                   {% if show_trail_icons and item.icon %}
                     <span class="cmm-pill__icon">
-                      {{ icon('phosphor', item.icon, {size: 18}) }}
+                      {{ icon(icon_pack, item.icon, {size: 18}) }}
                     </span>
                   {% endif %}
                   <span class="cmm-pill__title">{{ item.title }}</span>
@@ -38,7 +43,7 @@
                 <a href="{{ item.url }}" class="cmm-pill cmm-pill--{{ item.role }} cmm-color--{{ item.color }}">
                   {% if show_trail_icons and item.icon %}
                     <span class="cmm-pill__icon">
-                      {{ icon('phosphor', item.icon, {size: 16}) }}
+                      {{ icon(icon_pack, item.icon, {size: 16}) }}
                     </span>
                   {% endif %}
                   <span class="cmm-pill__title">{{ item.title }}</span>
@@ -48,7 +53,8 @@
           {% endfor %}
         </div>
         </div>
-      </nav>
+        </nav>
+      </div>
     </div>
   {% endif %}
 
@@ -63,6 +69,7 @@
             <section
               class="cmm-panel"
               data-cmm-panel="{{ root_item.url }}"
+              data-cmm-panel-id="{{ root_item.id }}"
               aria-label="{{ root_item.title }}"
               hidden
             >
@@ -75,7 +82,7 @@
                         <span class="cmm-dd-link__left">
                           {% if col.icon %}
                             <span class="cmm-dd-link__icon">
-                              {{ icon('phosphor', col.icon, {size: 17}) }}
+                              {{ icon(icon_pack, col.icon, {size: 17}) }}
                             </span>
                           {% endif %}
                           <span>{{ col.title }}</span>
@@ -93,7 +100,7 @@
                                 <span class="cmm-dd-link__left">
                                   {% if sub.icon %}
                                     <span class="cmm-dd-link__icon">
-                                      {{ icon('phosphor', sub.icon, {size: 16}) }}
+                                      {{ icon(icon_pack, sub.icon, {size: 16}) }}
                                     </span>
                                   {% endif %}
                                   <span>{{ sub.title }}</span>
@@ -114,12 +121,12 @@
                       <span class="cmm-panel__title-row">
                         {% if root_item.icon %}
                           <span class="cmm-icon-box">
-                            {{ icon('phosphor', root_item.icon, {size: 22}) }}
+                            {{ icon(icon_pack, root_item.icon, {size: 22}) }}
                           </span>
                         {% endif %}
                         <span class="cmm-panel__title">{{ root_item.title }}</span>
                         <span class="cmm-arrow" aria-hidden="true">
-                          {{ icon('phosphor', 'arrow-right', {size: 18}) }}
+                          {{ icon(icon_pack, 'arrow-right', {size: 18}) }}
                         </span>
                       </span>
                       {% if root_item.description %}
@@ -139,7 +146,7 @@
                               <span class="cmm-col__title-row">
                                 {% if col.icon %}
                                   <span class="cmm-col__icon">
-                                    {{ icon('phosphor', col.icon, {size: 18}) }}
+                                    {{ icon(icon_pack, col.icon, {size: 18}) }}
                                   </span>
                                 {% endif %}
                                 <span class="cmm-col__title">{{ col.title }}</span>
@@ -157,7 +164,7 @@
                                       <span class="cmm-col__link-row">
                                         {% if sub.icon %}
                                           <span class="cmm-col__link-icon">
-                                            {{ icon('phosphor', sub.icon, {size: 15}) }}
+                                            {{ icon(icon_pack, sub.icon, {size: 15}) }}
                                           </span>
                                         {% endif %}
                                         <span class="cmm-col__link-title">{{ sub.title }}</span>
@@ -187,7 +194,7 @@
                             <a href="{{ card.url }}" class="cmm-card cmm-color--{{ card.color }}">
                               {% if card.icon %}
                                 <span class="cmm-icon-box cmm-icon-box--sm">
-                                  {{ icon('phosphor', card.icon, {size: 20}) }}
+                                  {{ icon(icon_pack, card.icon, {size: 20}) }}
                                 </span>
                               {% endif %}
                               <span class="cmm-card__body">
@@ -206,7 +213,7 @@
                               <a href="{{ item.url }}" class="cmm-simple-link cmm-color--{{ item.color }}">
                                 {% if item.icon %}
                                   <span class="cmm-simple-link__icon">
-                                    {{ icon('phosphor', item.icon, {size: 18}) }}
+                                    {{ icon(icon_pack, item.icon, {size: 18}) }}
                                   </span>
                                 {% endif %}
                                 <span>{{ item.title }}</span>

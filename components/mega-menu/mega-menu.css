@@ -1,3 +1,22 @@
+.cmm-container {
+  width: 100%;
+  max-width: var(--container-max-width, 94rem);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.cmm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .cmm-wrapper {
   position: relative;
   z-index: 40;
@@ -7,11 +26,11 @@
 }
 
 .cmm-wrapper--border-top {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border, var(--cmm-border-fallback));
 }
 
 .cmm-wrapper--border-bottom {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border, var(--cmm-border-fallback));
 }
 
 /* Universal fallbacks for themes without Drupal CMS 2.0 variables */
@@ -38,9 +57,9 @@
 
 /* Color tokens (Drupal CMS 2.0 theme variables + semantic palette) */
 .cmm-color--primary {
-  --cmm-accent: var(--primary);
-  --cmm-accent-fg: var(--primary-foreground);
-  --cmm-bg: color-mix(in oklab, var(--primary) 15%, transparent);
+  --cmm-accent: var(--primary, var(--cmm-primary-fallback));
+  --cmm-accent-fg: var(--primary-foreground, var(--cmm-primary-fg-fallback));
+  --cmm-bg: color-mix(in oklab, var(--primary, var(--cmm-primary-fallback)) 15%, transparent);
 }
 
 .cmm-color--secondary {
@@ -92,18 +111,18 @@
 }
 
 .cmm-trail--spaced {
-  margin-block: 0.5rem;
+  padding-block: 0.5rem;
 }
 
 @media (min-width: 768px) {
   .cmm-trail--spaced {
-    margin-block: 0.75rem;
+    padding-block: 0.75rem;
   }
 }
 
 @media (min-width: 1536px) {
   .cmm-trail--spaced {
-    margin-block: 1rem;
+    padding-block: 1rem;
   }
 }
 
@@ -131,9 +150,9 @@
   overflow: hidden;
   flex-wrap: wrap;
   align-items: stretch;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: var(--card);
+  border: 1px solid var(--border, var(--cmm-border-fallback));
+  border-radius: var(--radius, var(--cmm-radius-fallback));
+  background-color: var(--card, var(--cmm-card-fallback));
   gap: 0;
 }
 
@@ -143,10 +162,10 @@
   padding: 0.35rem 0.75rem;
   transition: all 0.15s ease;
   text-decoration: none;
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: var(--muted);
+  color: var(--foreground, var(--cmm-fg-fallback));
+  border: 1px solid var(--border, var(--cmm-border-fallback));
+  border-radius: var(--radius, var(--cmm-radius-fallback));
+  background-color: var(--muted, var(--cmm-muted-fallback));
   font-size: var(--text-sm, 0.875rem);
   gap: 0.45rem;
 }
@@ -192,9 +211,9 @@
   width: max-content;
   min-width: 240px;
   max-width: 320px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border, var(--cmm-border-fallback));
+  border-radius: var(--radius, var(--cmm-radius-fallback));
+  box-shadow: var(--shadow-lg, var(--cmm-shadow-fallback));
 }
 
 .cmm-dropdown__inner {
@@ -224,8 +243,8 @@
     background-color 0.15s ease,
     color 0.15s ease;
   text-decoration: none;
-  color: var(--foreground);
-  border-radius: calc(var(--radius) - 2px);
+  color: var(--foreground, var(--cmm-fg-fallback));
+  border-radius: calc(var(--radius, var(--cmm-radius-fallback)) - 2px);
   font-size: var(--text-sm, 0.875rem);
   font-weight: var(--font-weight-medium, 500);
   gap: 0.75rem;
@@ -234,9 +253,9 @@
 .cmm-dd-link:hover,
 .cmm-dd-item:hover > .cmm-dd-link,
 .cmm-dd-link:focus-visible {
-  color: var(--cmm-accent, var(--primary));
+  color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
   outline: none;
-  background-color: var(--muted);
+  background-color: var(--muted, var(--cmm-muted-fallback));
 }
 
 .cmm-dd-link__left {
@@ -247,7 +266,7 @@
 
 .cmm-dd-link__icon {
   display: inline-flex;
-  color: var(--cmm-accent, var(--primary));
+  color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
 }
 
 .cmm-dd-arrow {
@@ -266,10 +285,10 @@
   min-width: 220px;
   max-width: 300px;
   padding: 0.45rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: var(--background);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border, var(--cmm-border-fallback));
+  border-radius: var(--radius, var(--cmm-radius-fallback));
+  background-color: var(--background, var(--cmm-bg-fallback));
+  box-shadow: var(--shadow-lg, var(--cmm-shadow-fallback));
 }
 
 .cmm-dd-sublist::before {
@@ -315,7 +334,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding-right: 2rem;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--border, var(--cmm-border-fallback));
   gap: 1.5rem;
 }
 
@@ -324,7 +343,7 @@
     padding-right: 0;
     padding-bottom: 1.25rem;
     border-right: none;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border, var(--cmm-border-fallback));
   }
 }
 
@@ -333,12 +352,12 @@
   flex-direction: column;
   transition: color 0.15s ease;
   text-decoration: none;
-  color: var(--foreground);
+  color: var(--foreground, var(--cmm-fg-fallback));
   gap: 0.75rem;
 }
 
 .cmm-panel__lead-link:hover {
-  color: var(--cmm-accent, var(--primary));
+  color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
 }
 
 .cmm-panel__title-row {
@@ -364,7 +383,7 @@
 .cmm-panel__lead-desc {
   margin: 0;
   opacity: 0.75;
-  color: var(--foreground);
+  color: var(--foreground, var(--cmm-fg-fallback));
 }
 
 .cmm-arrow {
@@ -391,14 +410,14 @@
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease;
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: var(--card);
+  color: var(--foreground, var(--cmm-fg-fallback));
+  border: 1px solid var(--border, var(--cmm-border-fallback));
+  border-radius: var(--radius, var(--cmm-radius-fallback));
+  background-color: var(--card, var(--cmm-card-fallback));
 }
 
 .cmm-close:hover {
-  border-color: var(--primary);
+  border-color: var(--primary, var(--cmm-primary-fallback));
   background-color: var(--accent);
 }
 
@@ -421,13 +440,13 @@
   padding-bottom: 0.65rem;
   transition: color 0.15s ease;
   text-decoration: none;
-  color: var(--foreground);
-  border-bottom: 1px solid var(--border);
+  color: var(--foreground, var(--cmm-fg-fallback));
+  border-bottom: 1px solid var(--border, var(--cmm-border-fallback));
   gap: 0.3rem;
 }
 
 .cmm-col__header:hover {
-  color: var(--cmm-accent, var(--primary));
+  color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
 }
 
 .cmm-col__title-row {
@@ -438,7 +457,7 @@
 
 .cmm-col__icon {
   display: inline-flex;
-  color: var(--cmm-accent, var(--primary));
+  color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
 }
 
 .cmm-col__title {
@@ -449,7 +468,7 @@
 
 .cmm-col__desc {
   opacity: 0.7;
-  color: var(--foreground);
+  color: var(--foreground, var(--cmm-fg-fallback));
   font-size: var(--text-xs, 0.75rem);
   line-height: 1.4;
 }
@@ -471,15 +490,15 @@
     background-color 0.15s ease,
     color 0.15s ease;
   text-decoration: none;
-  color: var(--foreground);
-  border-radius: var(--radius);
+  color: var(--foreground, var(--cmm-fg-fallback));
+  border-radius: var(--radius, var(--cmm-radius-fallback));
   margin-inline: -0.5rem;
   gap: 0.15rem;
 }
 
 .cmm-col__link:hover {
-  color: var(--cmm-accent, var(--primary));
-  background-color: var(--muted);
+  color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
+  background-color: var(--muted, var(--cmm-muted-fallback));
 }
 
 .cmm-col__link-row {
@@ -500,7 +519,7 @@
 
 .cmm-col__link-desc {
   opacity: 0.68;
-  color: var(--foreground);
+  color: var(--foreground, var(--cmm-fg-fallback));
   font-size: var(--text-xs, 0.75rem);
   line-height: 1.4;
 }
@@ -521,16 +540,16 @@
     background-color 0.15s ease,
     transform 0.15s ease;
   text-decoration: none;
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: var(--card);
+  color: var(--foreground, var(--cmm-fg-fallback));
+  border: 1px solid var(--border, var(--cmm-border-fallback));
+  border-radius: var(--radius, var(--cmm-radius-fallback));
+  background-color: var(--card, var(--cmm-card-fallback));
   gap: 0.85rem;
 }
 
 .cmm-card:hover {
-  border-color: var(--cmm-accent, var(--primary));
-  background-color: color-mix(in oklab, var(--cmm-accent, var(--primary)) 8%, var(--card));
+  border-color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
+  background-color: color-mix(in oklab, var(--cmm-accent, var(--primary, var(--cmm-primary-fallback))) 8%, var(--card, var(--cmm-card-fallback)));
 }
 
 .cmm-card__body {
@@ -567,8 +586,8 @@
     background-color 0.15s ease,
     color 0.15s ease;
   text-decoration: none;
-  color: var(--foreground);
-  border-radius: var(--radius);
+  color: var(--foreground, var(--cmm-fg-fallback));
+  border-radius: var(--radius, var(--cmm-radius-fallback));
   font-size: var(--text-base, 1rem);
   font-weight: var(--font-weight-medium, 500);
   line-height: 1.4;
@@ -577,14 +596,14 @@
 }
 
 .cmm-simple-link:hover {
-  color: var(--cmm-accent, var(--primary));
-  background-color: var(--muted);
+  color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
+  background-color: var(--muted, var(--cmm-muted-fallback));
 }
 
 .cmm-simple-link__icon {
   display: inline-flex;
   flex-shrink: 0;
-  color: var(--cmm-accent, var(--primary));
+  color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
 }
 
 .cmm-icon-box {
@@ -594,9 +613,9 @@
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  color: var(--cmm-accent, var(--primary));
-  border-radius: var(--radius);
-  background-color: color-mix(in oklab, var(--cmm-accent, var(--primary)) 14%, transparent);
+  color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
+  border-radius: var(--radius, var(--cmm-radius-fallback));
+  background-color: color-mix(in oklab, var(--cmm-accent, var(--primary, var(--cmm-primary-fallback))) 14%, transparent);
 }
 
 .cmm-icon-box--sm {
@@ -615,7 +634,7 @@
 
 .cmm-trail--chevron .cmm-pill {
   --cmm-chevron-cut: 0.65rem;
-  --cmm-chevron-border: var(--border);
+  --cmm-chevron-border: var(--border, var(--cmm-border-fallback));
 
   position: relative;
   z-index: 1;
@@ -625,6 +644,7 @@
   border: none;
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
 }
 
 .cmm-trail--chevron .cmm-pill:first-of-type {
@@ -648,7 +668,7 @@
   z-index: -1;
   content: "";
   transition: background-color 0.15s ease;
-  background-color: var(--muted);
+  background-color: var(--muted, var(--cmm-muted-fallback));
   inset: 1px;
   clip-path: polygon(0% 0%, calc(100% - var(--cmm-chevron-cut) + 0.5px) 0%, calc(100% - 0.5px) 50%, calc(100% - var(--cmm-chevron-cut) + 0.5px) 100%, 0% 100%, calc(var(--cmm-chevron-cut) + 0.5px) 50%);
 }
@@ -658,13 +678,13 @@
 .cmm-trail--chevron .cmm-pill:focus-visible {
   --cmm-chevron-border: var(--cmm-accent);
 
-  color: var(--foreground);
+  color: var(--foreground, var(--cmm-fg-fallback));
   outline: none;
 }
 
 .cmm-trail--chevron .cmm-pill:hover::after,
 .cmm-trail--chevron .cmm-pill:focus-visible::after {
-  background-color: color-mix(in oklab, var(--cmm-accent) 12%, var(--card));
+  background-color: color-mix(in oklab, var(--cmm-accent) 12%, var(--card, var(--cmm-card-fallback)));
 }
 
 /* Current active item (solid accent fill) */
@@ -685,8 +705,8 @@
 /* Segmented bar design style (native Mercury aesthetic) */
 .cmm-trail--segmented .cmm-home {
   padding: 0.4rem 0.75rem;
-  border-right: 1px solid var(--border);
-  background-color: var(--muted);
+  border-right: 1px solid var(--border, var(--cmm-border-fallback));
+  background-color: var(--muted, var(--cmm-muted-fallback));
 }
 
 .cmm-trail--segmented .cmm-home:hover {
@@ -696,7 +716,7 @@
 .cmm-trail--segmented .cmm-pill {
   padding: 0.4rem 0.85rem;
   border: none;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--border, var(--cmm-border-fallback));
   border-radius: 0;
   background-color: transparent;
 }
@@ -707,7 +727,7 @@
 
 .cmm-trail--segmented .cmm-pill:hover,
 .cmm-trail--segmented .cmm-pill:focus-visible {
-  color: var(--foreground);
+  color: var(--foreground, var(--cmm-fg-fallback));
   outline: 2px solid var(--ring);
   outline-offset: -2px;
   background-color: var(--cmm-bg);
@@ -830,12 +850,12 @@
   }
 
   .cmm-nav-link:hover {
-    color: var(--cmm-accent, var(--primary));
+    color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
   }
 
   .cmm-nav-icon {
     display: inline-flex;
-    color: var(--cmm-accent, var(--primary));
+    color: var(--cmm-accent, var(--primary, var(--cmm-primary-fallback)));
   }
 
   .cmm-acc__toggle {
@@ -856,7 +876,7 @@
   }
 
   .cmm-acc__toggle:hover {
-    border-color: var(--primary);
+    border-color: var(--primary, var(--cmm-primary-fallback));
   }
 
   .cmm-acc__caret {

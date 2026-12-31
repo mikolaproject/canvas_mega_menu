@@ -37,9 +37,13 @@
           const isDropdown = drawer.dataset.cmmMenuStyle === 'dropdown';
           const desktopMQ = window.matchMedia('(min-width: 768px)');
 
-          // Index panels by their root item URL.
+          // Index panels by plugin ID first, with URL fallback for custom theme templates.
+          const panelById = new Map();
           const panelMap = new Map();
           panels.forEach((panel) => {
+            if (panel.dataset.cmmPanelId) {
+              panelById.set(panel.dataset.cmmPanelId, panel);
+            }
             panelMap.set(panel.dataset.cmmPanel, panel);
           });
 
@@ -100,9 +104,9 @@
             drawer.style.top = `${top}px`;
           };
 
-          const openPanel = (url, trigger) => {
+          const openPanel = (key, trigger, itemId = '') => {
             cancelClose();
-            const targetPanel = panelMap.get(url);
+            const targetPanel = (itemId && panelById.get(itemId)) || panelMap.get(key);
             if (!targetPanel) {
               return false;
             }
@@ -122,22 +126,33 @@
             return true;
           };
 
-          // Bind header navigation links that have matching panels.
-          const headerLinks = document.querySelectorAll(
-            'header a[href], nav a[href]',
-          );
+          // Bind only top-level links of this menu inside <header>.
+          const targetMenu = root.dataset.cmmMenu || '';
+          const scopedSelector = targetMenu
+            ? `header [data-cmm-menu="${CSS.escape(targetMenu)}"] > .cmm-nav-item > .cmm-nav-row > a[href]`
+            : 'header nav a[href]';
+          let headerLinks = document.querySelectorAll(scopedSelector);
+          if (!headerLinks.length && targetMenu) {
+            headerLinks = document.querySelectorAll(
+              `header nav[class*="${CSS.escape(targetMenu)}"] > ul > li > a[href], header [data-block-plugin-id="system_menu_block:${CSS.escape(targetMenu)}"] > ul > li > a[href]`,
+            );
+          }
           headerLinks.forEach((link) => {
-            if (root.contains(link)) {
+            if (
+              root.contains(link) ||
+              link.closest('footer, main, article, aside, .cmm-trail, .cmm-drawer')
+            ) {
               return;
             }
             const href = link.getAttribute('href');
-            if (panelMap.has(href)) {
+            const itemId = link.dataset.cmmId || '';
+            if ((itemId && panelById.has(itemId)) || panelMap.has(href)) {
               link.setAttribute('aria-expanded', 'false');
               link.setAttribute('aria-haspopup', 'true');
 
               link.addEventListener('mouseenter', () => {
                 if (desktopMQ.matches) {
-                  openPanel(href, link);
+                  openPanel(href, link, itemId);
                 }
               });
 
@@ -149,7 +164,7 @@
 
               link.addEventListener('focus', () => {
                 if (desktopMQ.matches) {
-                  openPanel(href, link);
+                  openPanel(href, link, itemId);
                 }
               });
             }

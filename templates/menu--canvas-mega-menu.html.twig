@@ -10,14 +10,15 @@
 #}
 {% import _self as menus %}
 
-{{ menus.menu_links(items, 1) }}
+{{ menus.menu_links(items, 1, menu_name|default(''), cmm_icon_pack|default('phosphor')) }}
 
-{% macro menu_links(items, menu_level) %}
+{% macro menu_links(items, menu_level, menu_name = '', icon_pack = 'phosphor') %}
   {% import _self as menus %}
   {% if items %}
     <ul
       class="cmm-nav-list cmm-nav-list--l{{ menu_level }}"
       data-level="{{ menu_level }}"
+      {% if menu_level == 1 and menu_name %}data-cmm-menu="{{ menu_name }}"{% endif %}
       {% if menu_level > 1 %}hidden{% endif %}
     >
       {% for item in items %}
@@ -38,11 +39,12 @@
                 href="{{ url }}"
                 class="cmm-nav-link"
                 data-level="{{ menu_level }}"
+                {% if menu_level == 1 and item.original_link is defined %}data-cmm-id="{{ item.original_link.getPluginId() }}"{% endif %}
                 {% if item.in_active_trail %}aria-current="page"{% endif %}
               >
                 {% if icon_name %}
                   <span class="cmm-nav-icon">
-                    {{ icon('phosphor', icon_name, {size: menu_level == 1 ? 18 : 16}) }}
+                    {{ icon(icon_pack, icon_name, {size: menu_level == 1 ? 18 : 16}) }}
                   </span>
                 {% endif %}
                 <span>{{ item.title }}</span>
@@ -63,7 +65,7 @@
           </div>
 
           {% if has_children %}
-            {{ menus.menu_links(item.below, menu_level + 1) }}
+            {{ menus.menu_links(item.below, menu_level + 1, menu_name, icon_pack) }}
           {% endif %}
         </li>
       {% endfor %}
