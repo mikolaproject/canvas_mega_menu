@@ -106,7 +106,8 @@
 
           const openPanel = (key, trigger, itemId = '') => {
             cancelClose();
-            const targetPanel = (itemId && panelById.get(itemId)) || panelMap.get(key);
+            const targetPanel =
+              (itemId && panelById.get(itemId)) || panelMap.get(key);
             if (!targetPanel) {
               return false;
             }
@@ -140,7 +141,9 @@
           headerLinks.forEach((link) => {
             if (
               root.contains(link) ||
-              link.closest('footer, main, article, aside, .cmm-trail, .cmm-drawer')
+              link.closest(
+                'footer, main, article, aside, .cmm-trail, .cmm-drawer',
+              )
             ) {
               return;
             }

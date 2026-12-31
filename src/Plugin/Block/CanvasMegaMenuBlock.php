@@ -269,7 +269,14 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
         'show_bottom_border' => $show_bottom_border,
       ],
       '#cache' => [
-        'contexts' => ['route', 'route.name', 'url.path', 'url.path.is_front', 'languages:language_interface', 'user.permissions'],
+        'contexts' => [
+          'route',
+          'route.name',
+          'url.path',
+          'url.path.is_front',
+          'languages:language_interface',
+          'user.permissions',
+        ],
         'tags' => ['config:system.menu.' . $menu_name],
       ],
     ];
