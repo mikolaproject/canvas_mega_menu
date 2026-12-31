@@ -128,7 +128,10 @@
           };
 
           // Bind only top-level links of this menu inside <header>.
-          const targetMenu = root.dataset.cmmMenu || '';
+          const targetMenu =
+            root.dataset.cmmMenu ||
+            root.closest('[data-cmm-menu]')?.dataset.cmmMenu ||
+            '';
           const scopedSelector = targetMenu
             ? `header [data-cmm-menu="${CSS.escape(targetMenu)}"] > .cmm-nav-item > .cmm-nav-row > a[href]`
             : 'header nav a[href]';
@@ -149,7 +152,10 @@
             }
             const href = link.getAttribute('href');
             const itemId = link.dataset.cmmId || '';
-            if ((itemId && panelById.has(itemId)) || panelMap.has(href)) {
+            const hasPanel = itemId
+              ? panelById.has(itemId)
+              : panelMap.has(href);
+            if (hasPanel) {
               link.setAttribute('aria-expanded', 'false');
               link.setAttribute('aria-haspopup', 'true');
 

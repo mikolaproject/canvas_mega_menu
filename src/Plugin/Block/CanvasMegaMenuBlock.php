@@ -252,21 +252,27 @@ final class CanvasMegaMenuBlock extends BlockBase implements ContainerFactoryPlu
     }
 
     return [
-      '#type' => 'component',
-      '#component' => 'canvas_mega_menu:mega-menu',
-      '#props' => [
-        'menu_tree' => ($enable_mega_menu || $enable_mobile_menu) ? $data['tree'] : [],
-        'trail_chain' => $trail_chain,
-        'enable_mega_menu' => $enable_mega_menu,
-        'mega_menu_style' => $this->configuration['mega_menu_style'] ?? 'mega',
-        'enable_breadcrumbs' => $enable_breadcrumbs && (!$is_front || $is_canvas_preview),
-        'enable_mobile_menu' => $enable_mobile_menu,
-        'vertical_spacing' => $vertical_spacing,
-        'show_trail_icons' => (bool) ($this->configuration['show_trail_icons'] ?? TRUE),
-        'breadcrumbs_style' => $this->configuration['breadcrumbs_style'] ?? 'default',
-        'show_home' => (bool) ($this->configuration['show_home'] ?? TRUE),
-        'show_top_border' => $show_top_border,
-        'show_bottom_border' => $show_bottom_border,
+      '#type' => 'container',
+      '#attributes' => [
+        'data-cmm-menu' => $menu_name,
+      ],
+      'component' => [
+        '#type' => 'component',
+        '#component' => 'canvas_mega_menu:mega-menu',
+        '#props' => [
+          'menu_tree' => ($enable_mega_menu || $enable_mobile_menu) ? $data['tree'] : [],
+          'trail_chain' => $trail_chain,
+          'enable_mega_menu' => $enable_mega_menu,
+          'mega_menu_style' => $this->configuration['mega_menu_style'] ?? 'mega',
+          'enable_breadcrumbs' => $enable_breadcrumbs && (!$is_front || $is_canvas_preview),
+          'enable_mobile_menu' => $enable_mobile_menu,
+          'vertical_spacing' => $vertical_spacing,
+          'show_trail_icons' => (bool) ($this->configuration['show_trail_icons'] ?? TRUE),
+          'breadcrumbs_style' => $this->configuration['breadcrumbs_style'] ?? 'default',
+          'show_home' => (bool) ($this->configuration['show_home'] ?? TRUE),
+          'show_top_border' => $show_top_border,
+          'show_bottom_border' => $show_bottom_border,
+        ],
       ],
       '#cache' => [
         'contexts' => [
